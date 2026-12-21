@@ -47,7 +47,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
 body {
   margin: 0;
   background: var(--bg);
@@ -125,6 +125,30 @@ main { max-width: 1020px; margin: 0 auto; padding: 2.9rem 1.25rem 4rem; }
 .btn:hover { background: var(--soft); }
 .btn[disabled] { opacity: 0.55; cursor: default; }
 .btn.busy .ico { animation: spin 0.9s linear infinite; }
+.btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+/* Minimum Coverage select: compact, matches the panel buttons. */
+.cov-wrap { display: inline-flex; align-items: center; gap: 0.4rem; }
+.cov-label { font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+.cov-select {
+  font: inherit; font-size: 0.78rem; font-weight: 560;
+  border: 1px solid var(--line); background: var(--panel); color: var(--fg);
+  padding: 0.34rem 0.6rem; border-radius: 999px;
+  cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.cov-select:hover { border-color: var(--faint); }
+.cov-select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px;
+}
+/* options colorées par seuil */
+#mincov option.cov-opt-red { background: #fee2e2; color: #991b1b; }
+#mincov option.cov-opt-yellow { background: #fef3c7; color: #92400e; }
+#mincov option.cov-opt-green { background: #d1fae5; color: #166534; }
+#mincov option.cov-opt-green-light { background: #6ee7b7; color: #064e3b; }
+/* le champ lui-même reflète le seuil choisi */
+#mincov[data-value="1"] { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+#mincov[data-value="2"] { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+#mincov[data-value="3"], #mincov[data-value="4"] { background: #d1fae5; color: #166534; border-color: #6ee7b7; }
+#mincov[data-value="5"], #mincov[data-value="6"] { background: #6ee7b7; color: #064e3b; border-color: #10b981; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .btn.busy .ico { animation: none; }
@@ -159,7 +183,10 @@ main { max-width: 1020px; margin: 0 auto; padding: 2.9rem 1.25rem 4rem; }
 
 /* ---------- table ---------- */
 
-table.board { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+/* Fixed layout: column widths come from the header row only, never from the
+   body, so adding/removing rows (low-coverage toggle) cannot move anything.
+   Model is the only column without a width and takes the leftover space. */
+table.board { width: 100%; border-collapse: collapse; font-size: 0.88rem; table-layout: fixed; }
 .board th, .board td {
   padding: 0.55rem 0.35rem;
   border-bottom: 1px solid var(--line-soft);
@@ -172,6 +199,13 @@ table.board { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
   border-bottom: 1px solid var(--line);
   padding-top: 0.55rem; padding-bottom: 0.5rem;
 }
+/* Fixed column widths (rank already has width: 2.3rem below). Benchmarks get
+   white-space: normal so a long label wraps instead of poking into its
+   neighbour. The full names stay in the header tooltips. */
+.board th.index { width: 5.5rem; white-space: normal; }
+.board th.price { width: 6.5rem; }
+.board th[data-bench]:not([data-bench="index"]) { width: 5.25rem; white-space: normal; }
+.board th.cov { width: 2.75rem; }
 .board tbody tr:last-child td { border-bottom: 0; }
 .board tbody tr { transition: background 0.1s; }
 .board tbody tr:hover { background: var(--soft); }
@@ -181,13 +215,18 @@ table.board { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 }
 .board td.rank.top { color: var(--fg); font-weight: 700; }
 .board th.model, .board td.model { text-align: left; padding-left: 0.4rem; }
-.board td.model { font-weight: 600; letter-spacing: -0.005em; }
+.board td.model {
+  font-weight: 600; letter-spacing: -0.005em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
 .m-cov { display: none; }
-.board td.index { min-width: 6.4rem; }
 .board td.index .v { font-weight: 700; font-size: 0.92rem; }
 .v { font-variant-numeric: tabular-nums; }
 .bar { height: 4px; border-radius: 99px; background: var(--track); margin-top: 0.3rem; overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.board td.price { overflow: hidden; text-overflow: ellipsis; }
 .board td.price .v { font-size: 0.8rem; color: var(--muted); }
 .board td[data-bench] { font-variant-numeric: tabular-nums; font-size: 0.84rem; }
 .board td.cov { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -329,7 +368,8 @@ footer { margin-top: 2.4rem; text-align: center; color: var(--muted); font-size:
   .board thead th { font-size: 0.58rem; letter-spacing: 0.05em; }
   .board th, .board td { padding: 0.5rem 0.3rem; }
   .board th.rank, .board td.rank { width: 1.6rem; }
-  .board td.index { min-width: 4.4rem; }
+  .board th.index { width: 4.5rem; }
+  .board th.price { width: 6rem; }
   .board td.price .v { font-size: 0.74rem; }
   .view-chart, .view-bars { padding: 0.8rem 0.65rem 0.85rem; }
   .bars li {

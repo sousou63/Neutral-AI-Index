@@ -35,6 +35,17 @@
           <svg class="ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           <span class="lbl">Refresh</span>
         </button>
+        <div class="cov-wrap">
+          <label class="cov-label" for="mincov">Minimum Coverage</label>
+          <select id="mincov" class="cov-select" data-value="3" title="Default: 3 / 6 benchmarks">
+            <option value="1" class="cov-opt-red">1 / 6 benchmarks</option>
+            <option value="2" class="cov-opt-yellow">2 / 6 benchmarks</option>
+            <option value="3" class="cov-opt-green" selected>3 / 6 benchmarks</option>
+            <option value="4" class="cov-opt-green">4 / 6 benchmarks</option>
+            <option value="5" class="cov-opt-green-light">5 / 6 benchmarks</option>
+            <option value="6" class="cov-opt-green-light">6 / 6 benchmarks</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -75,15 +86,6 @@
   <p id="note" class="note" hidden></p>
 
   <footer>
-    <p class="sources-links">
-      <a href="https://arena.ai/leaderboard/agent" target="_blank" rel="noopener">Arena Agent Index</a> ·
-      <a href="https://livebench.ai/" target="_blank" rel="noopener">LiveBench 2.0</a> ·
-      <a href="https://tbench.ai/" target="_blank" rel="noopener">Terminal-Bench 4.1</a> ·
-      <a href="https://www.kaggle.com/benchmarks/scale-ai/mcp-atlas" target="_blank" rel="noopener">MCP-Atlas</a> ·
-      <a href="https://arcprize.org/leaderboard" target="_blank" rel="noopener">ARC-AGI</a> ·
-      <a href="https://matharena.ai/" target="_blank" rel="noopener">MathArena</a> ·
-      <a href="https://openrouter.ai/models" target="_blank" rel="noopener">Prices: OpenRouter</a>
-    </p>
     <details class="method">
       <summary>Method</summary>
       <ol>

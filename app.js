@@ -21,6 +21,7 @@
   const CACHE_KEY = 'neutral-ai-index-v10';
   const VIEW_KEY = 'neutral-ai-index-view';
   const PARETO_KEY = 'neutral-ai-index-pareto';
+  const MINCOV_KEY = 'neutral-ai-index-mincov';
   const FETCH_TIMEOUT_MS = 15000;
   const DISPLAY_LIMIT = 100;   // rows rendered in the table / bars / chart
   const SOURCES = [
@@ -1077,7 +1078,7 @@
     return average(award(index));
   }
 
-  function compute(perSource) {
+  function compute(perSource, minCoverage) {
     var ids = SOURCES.map(function (s) { return s.id; });
 
     // Active benchmarks = sources with usable data this round (live, dated
@@ -1092,8 +1093,10 @@
     // Eligibility: a model must be evaluated on at least 3 active benchmarks
     // (or all of them if fewer than 3 sources are active). This keeps a couple
     // of strong scores from topping the index without ever treating a missing
-    // benchmark as a zero.
+    // benchmark as a zero. In low-coverage mode (experimental), minCoverage
+    // drops to 1 so models evaluated on fewer benchmarks are included too.
     var requiredCoverage = activeN > 0 ? Math.min(activeN, 3) : 0;
+    var effectiveCoverage = minCoverage != null ? minCoverage : requiredCoverage;
 
     var names = new Set();
     ids.forEach(function (id) {
@@ -1111,7 +1114,7 @@
       });
       if (!present.length) return;
       evaluated++;
-      if (present.length < requiredCoverage) return;
+      if (present.length < effectiveCoverage) return;
 
       ranking.push({
         canon: canon,
@@ -1150,7 +1153,15 @@
 
   // Compute the ranking and attach the matching price entry to each model.
   function computeState(perSource, prices) {
-    var computed = compute(perSource);
+    // minCoverageBenchmarks is an absolute benchmark count (2-6), clamped to
+    // the number of active benchmarks this round.
+    var activeCount = SOURCES.filter(function (s) {
+      var src = perSource[s.id];
+      return !!(src && src.usable && src.models && src.models.size > 0);
+    }).length;
+    var minCoverage = Math.min(minCoverageBenchmarks, activeCount);
+    if (minCoverage < 1) minCoverage = 1;
+    var computed = compute(perSource, minCoverage);
     var lookup = buildPriceLookup(prices && prices.usable ? prices.entries : null);
     computed.ranking.forEach(function (entry) {
       entry.price = lookupPrice(lookup, entry.canon);
@@ -1303,12 +1314,26 @@
     try { localStorage.setItem(key, val ? '1' : '0'); } catch (e) { /* ignore */ }
   }
 
+  function loadInt(key, dflt) {
+    try {
+      var v = parseInt(localStorage.getItem(key), 10);
+      if (!isNaN(v)) return v;
+    } catch (e) { /* ignore */ }
+    return dflt;
+  }
+
+  function saveInt(key, val) {
+    try { localStorage.setItem(key, String(val)); } catch (e) { /* ignore */ }
+  }
+
   function eachEl(selector, fn) {
     Array.prototype.forEach.call(document.querySelectorAll(selector), fn);
   }
 
   var view = loadView();
   var showPareto = loadFlag(PARETO_KEY, true);
+  var minCoverageBenchmarks = loadInt(MINCOV_KEY, 3);
+  if (minCoverageBenchmarks < 1 || minCoverageBenchmarks > 6) minCoverageBenchmarks = 3;
   var resizeRaf = 0;
 
   // ---------------- chrome (status chips, summary, note) ----------------
@@ -1451,6 +1476,7 @@
 
       var modelTd = document.createElement('td');
       modelTd.className = 'model';
+      modelTd.title = DISPLAY[entry.canon] || entry.canon;
       var nameSpan = document.createElement('span');
       nameSpan.className = 'm-name';
       nameSpan.textContent = DISPLAY[entry.canon] || entry.canon;
@@ -1987,6 +2013,18 @@
 
     var next = computeState(perSource, prices);
 
+    next.note = buildNote(next);
+    render(next);
+
+    saveCache(perSource, prices);
+    return perSource;
+  }
+
+  // Build the status/experimental note shown under the source chips. Shared by
+  // finish() and the low-coverage toggle (which recomputes without refetching).
+  function buildNote(state) {
+    var perSource = state.perSource;
+    var prices = state.prices;
     var notes = [];
     SOURCES.forEach(function (s) {
       var src = perSource[s.id];
@@ -1999,25 +2037,21 @@
         notes.push(s.name + ': ' + (src.error || 'unavailable'));
       }
     });
-    if (prices.usable) {
+    if (prices && prices.usable) {
       if (prices.fallback) {
         notes.push('Prices (' + PRICE_SOURCE.name + '): live source unavailable — showing fallback snapshot from ' + prices.fallbackDate + '.');
       } else if (prices.fromCache) {
         notes.push('Prices (' + PRICE_SOURCE.name + '): live fetch failed (' + (prices.error || 'unavailable') + ') — showing cached prices from ' + fmtDate(prices.ts) + '.');
       }
     } else {
-      notes.push('Prices (' + PRICE_SOURCE.name + '): unavailable (' + (prices.error || 'no data') + ') — price column and Pareto chart are disabled.');
+      notes.push('Prices (' + PRICE_SOURCE.name + '): unavailable (' + ((prices && prices.error) || 'no data') + ') — price column and Pareto chart are disabled.');
     }
-    if (!next.ranking.length) {
-      notes.push('No model covers the required ' + next.requiredCoverage + ' of ' + next.activeN + ' active benchmarks yet.');
-    } else if (next.ranking.length > DISPLAY_LIMIT) {
-      notes.push('Top ' + DISPLAY_LIMIT + ' shown of ' + next.ranking.length + ' eligible models.');
+    if (!state.ranking.length) {
+      notes.push('No model covers the required ' + state.requiredCoverage + ' of ' + state.activeN + ' active benchmarks yet.');
+    } else if (state.ranking.length > DISPLAY_LIMIT) {
+      notes.push('Top ' + DISPLAY_LIMIT + ' shown of ' + state.ranking.length + ' eligible models.');
     }
-    next.note = notes.join(' ');
-    render(next);
-
-    saveCache(perSource, prices);
-    return perSource;
+    return notes.join(' ');
   }
 
   // ---------------- UI wiring & startup ----------------
@@ -2039,6 +2073,24 @@
       if (busy) return;
       setBusy(true);
       run().then(function () { setBusy(false); }, function () { setBusy(false); });
+    });
+  }
+
+  var mincovSelect = $id('mincov');
+  if (mincovSelect) {
+    mincovSelect.value = String(minCoverageBenchmarks);
+    mincovSelect.setAttribute('data-value', String(minCoverageBenchmarks));
+    mincovSelect.addEventListener('change', function () {
+      minCoverageBenchmarks = parseInt(mincovSelect.value, 10) || 3;
+      mincovSelect.setAttribute('data-value', String(minCoverageBenchmarks));
+      saveInt(MINCOV_KEY, minCoverageBenchmarks);
+      // Recalculate the index live from the data already in memory: nothing
+      // is refetched, only the coverage threshold changes.
+      var perSource = state.perSource;
+      var prices = state.prices;
+      var next = computeState(perSource, prices);
+      next.note = buildNote(next);
+      render(next);
     });
   }
 
