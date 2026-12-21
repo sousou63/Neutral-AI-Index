@@ -28,9 +28,10 @@ The list, what we found on each one and why some are out are in (BENCHMARKS.md).
 - The last successful fetch is kept in `localStorage`: show it right away, refresh in the background.
 - If a source is down, show the rest, with a status for each source. The page should never be empty.
 
-Two sources go through the `r.jina.ai` relay, with a dated snapshot as fallback:
+Three sources go through the `r.jina.ai` relay, with a dated snapshot as fallback:
 - ARC-AGI (they don't send CORS headers): `arcprize.org/media/data/leaderboard/<version>.json`, e.g. `v3.json`. The site checks once a day for a newer version (`v4`, `v5`...), so there's nothing to change when ARC-AGI-4 comes out.
 - MathArena: the "ArXivMath Overall" table, `matharena.ai/competition_tables/overall--arxivmath`. "N/A" means the model didn't take the benchmark.
+- SWE-sweep: the table on `swesweep.com`. The relay needs the `X-Return-Format: html` header, otherwise it only returns the top 10.
 
 ## Prices
 

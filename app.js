@@ -18,7 +18,7 @@
 
   // ---------------- configuration ----------------
 
-  const CACHE_KEY = 'neutral-ai-index-v10';
+  const CACHE_KEY = 'neutral-ai-index-v11';
   const VIEW_KEY = 'neutral-ai-index-view';
   const PARETO_KEY = 'neutral-ai-index-pareto';
   const MINCOV_KEY = 'neutral-ai-index-mincov';
@@ -66,6 +66,13 @@
       short: 'MathArena',
       label: 'MathArena',
       url: 'https://matharena.ai/',
+    },
+    {
+      id: 'swesweep',
+      name: 'SWE-sweep (Meta)',
+      short: 'SWE-sweep',
+      label: 'SWE-sweep',
+      url: 'https://swesweep.com/',
     },
   ];
   const N = SOURCES.length; // number of configured benchmarks
@@ -135,6 +142,32 @@
     { model: 'DeepSeek V4.1 Flash 1214', score: 50.7 },
     { model: 'Kimi K3.1 Pro', score: 48.88 },
     { model: 'DeepSeek V4.1 Flash 1017', score: 35.34 },
+  ];
+
+  const FALLBACK_SWEEP_DATE = '2026-12-21'; // SWE-sweep, best effort per model, used only when the live fetch fails
+  const FALLBACK_SWEEP = [
+    { model: 'GPT-6.2 Astra', score: 12.91 },
+    { model: 'Gemini 4 Neon', score: 12.29 },
+    { model: 'Claude Fable 5.2', score: 11.43 },
+    { model: 'Gemini 4 Carbon', score: 9.12 },
+    { model: 'GPT-6 Astra', score: 8.92 },
+    { model: 'GPT-6.1 Terra', score: 6.17 },
+    { model: 'Claude Sonnet 5.5', score: 6.15 },
+    { model: 'Gemini 4 Hydrogen', score: 5.26 },
+    { model: 'GPT-5.6 Sol', score: 4.7 },
+    { model: 'Claude Opus 5.5', score: 3.61 },
+    { model: 'Claude Fable 5.1', score: 2.85 },
+    { model: 'GPT-5.6 Luna', score: 2.53 },
+    { model: 'Kimi K3.1 Pro', score: 2.51 },
+    { model: 'DeepSeek V4.1 Flash', score: 1.65 },
+    { model: 'GPT-5.6 Terra', score: 1.55 },
+    { model: 'Claude Opus 5', score: 1.28 },
+    { model: 'GLM 5.3', score: 1.01 },
+    { model: 'GLM 5.3 Flash', score: 0.71 },
+    { model: 'MiniMax M3.1 Flash', score: 0.66 },
+    { model: 'Kimi K3', score: 0.57 },
+    { model: 'GPT-5.4 Mini', score: 0.49 },
+    { model: 'Gemini 3.5 Flash Lite', score: 0.12 },
   ];
 
   const FALLBACK_PRICES_DATE = '2026-12-21';
@@ -260,7 +293,7 @@
   // Pretty display names, preferring cleaner leaderboard labels over slug IDs.
   var DISPLAY = {};
   var DISPLAY_RANK = {};
-  var DISPLAY_PRIORITY = { arena: 50, arc: 45, mcp: 28, tbench: 20, livebench: 10, matharena: 5 };
+  var DISPLAY_PRIORITY = { arena: 50, arc: 45, mcp: 28, tbench: 20, livebench: 10, matharena: 5, swesweep: 4 };
 
   // ---------------- helpers ----------------
 
@@ -270,11 +303,11 @@
     return Object.prototype.hasOwnProperty.call(obj, key);
   }
 
-  function withTimeout(url, parse) {
+  function withTimeout(url, parse, headers) {
     const controller = new AbortController();
     const timer = setTimeout(function () { controller.abort(); }, FETCH_TIMEOUT_MS);
     function clear() { clearTimeout(timer); }
-    return fetch(url, { signal: controller.signal })
+    return fetch(url, { signal: controller.signal, headers: headers || {} })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return parse(res);
@@ -286,8 +319,8 @@
     return withTimeout(url, function (res) { return res.json(); });
   }
 
-  function fetchText(url) {
-    return withTimeout(url, function (res) { return res.text(); });
+  function fetchText(url, headers) {
+    return withTimeout(url, function (res) { return res.text(); }, headers);
   }
 
   // Canonicalize a model name: lowercase, strip parentheticals / agent tags,
@@ -866,6 +899,66 @@
       return mathFallback('live leaderboard returned no data');
     }, function () {
       return mathFallback('live source unavailable (network/CORS)');
+    });
+  }
+
+  // SWE-sweep (Meta, Harvard, UW, Stanford) — find and fix unreported bugs in 100
+  // real repositories. The leaderboard is a static HTML table without CORS
+  // headers, so it is read through the public r.jina.ai relay. The relay must
+  // return raw HTML: its default text output drops the rows hidden behind
+  // "Show all". Each model keeps its best reasoning-effort score, scaled 0–100.
+  var SWEEP_URL = 'https://swesweep.com/';
+
+  // SWE-sweep omits the brand: "Astra 6.2" is GPT-6.2 Astra, "Opus 5.5" is
+  // Claude Opus 5.5. A rule rather than aliases, so new versions match too.
+  function sweepName(raw) {
+    return String(raw).replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()
+      .replace(/^(Astra|Sol|Terra|Luna) (\d[\d.]*)$/, 'GPT-$2 $1')
+      .replace(/^(Opus|Sonnet|Haiku|Fable)\b/, 'Claude $1');
+  }
+
+  function parseSweep(text) {
+    var models = new Map();
+    var doc = new DOMParser().parseFromString(String(text || ''), 'text/html');
+    doc.querySelectorAll('tr[data-row]').forEach(function (row) {
+      var nameEl = row.querySelector('.model-name');
+      var scoreEl = row.querySelector('.resolved-highlight');
+      if (!nameEl || !scoreEl) return;
+      var name = sweepName(nameEl.textContent);
+      var score = parseFloat(scoreEl.getAttribute('data-val')) * 100; // fraction of bugs resolved
+      if (!name || !isFinite(score)) return;
+      var canon = canonicalName('swesweep', name);
+      noteDisplay(canon, name, 'swesweep');
+      var cur = models.get(canon);
+      if (cur == null || score > cur) models.set(canon, score);
+    });
+    return models;
+  }
+
+  function sweepFallback(error) {
+    var models = new Map();
+    FALLBACK_SWEEP.forEach(function (entry) {
+      var key = canonicalName('swesweep', entry.model);
+      noteDisplay(key, entry.model, 'swesweep');
+      models.set(key, entry.score);
+    });
+    return {
+      ok: false,
+      error: error,
+      models: models,
+      ts: Date.now(),
+      fallback: true,
+      fallbackDate: FALLBACK_SWEEP_DATE,
+    };
+  }
+
+  function fetchSweep() {
+    return fetchText(ARC_RELAY_URL + SWEEP_URL, { 'X-Return-Format': 'html' }).then(function (text) {
+      var models = parseSweep(text);
+      if (models.size > 0) return { ok: true, models: models, ts: Date.now() };
+      return sweepFallback('live leaderboard returned no data');
+    }, function () {
+      return sweepFallback('live source unavailable (network/CORS)');
     });
   }
 
@@ -1901,6 +1994,7 @@
     mcp: fetchMcp,
     arc: fetchArc,
     matharena: fetchMathArena,
+    swesweep: fetchSweep,
   };
 
   function finalizePriceResult(r) {

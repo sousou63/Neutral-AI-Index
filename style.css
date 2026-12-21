@@ -148,7 +148,7 @@ main { max-width: 1020px; margin: 0 auto; padding: 2.9rem 1.25rem 4rem; }
 #mincov[data-value="1"] { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 #mincov[data-value="2"] { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
 #mincov[data-value="3"], #mincov[data-value="4"] { background: #d1fae5; color: #166534; border-color: #6ee7b7; }
-#mincov[data-value="5"], #mincov[data-value="6"] { background: #6ee7b7; color: #064e3b; border-color: #10b981; }
+#mincov[data-value="5"], #mincov[data-value="6"], #mincov[data-value="7"] { background: #6ee7b7; color: #064e3b; border-color: #10b981; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .btn.busy .ico { animation: none; }
@@ -202,9 +202,9 @@ table.board { width: 100%; border-collapse: collapse; font-size: 0.88rem; table-
 /* Fixed column widths (rank already has width: 2.3rem below). Benchmarks get
    white-space: normal so a long label wraps instead of poking into its
    neighbour. The full names stay in the header tooltips. */
-.board th.index { width: 5.5rem; white-space: normal; }
-.board th.price { width: 6.5rem; }
-.board th[data-bench]:not([data-bench="index"]) { width: 5.25rem; white-space: normal; }
+.board th.index { width: 5rem; white-space: normal; }
+.board th.price { width: 6rem; }
+.board th[data-bench]:not([data-bench="index"]) { width: 4.7rem; white-space: normal; letter-spacing: 0.03em; }
 .board th.cov { width: 2.75rem; }
 .board tbody tr:last-child td { border-bottom: 0; }
 .board tbody tr { transition: background 0.1s; }
@@ -217,6 +217,7 @@ table.board { width: 100%; border-collapse: collapse; font-size: 0.88rem; table-
 .board th.model, .board td.model { text-align: left; padding-left: 0.4rem; }
 .board td.model {
   font-weight: 600; letter-spacing: -0.005em;
+  white-space: normal; /* long names wrap: the end tells versions apart */
   overflow: hidden;
   text-overflow: ellipsis;
   overflow-wrap: anywhere;

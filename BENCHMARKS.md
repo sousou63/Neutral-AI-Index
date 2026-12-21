@@ -35,6 +35,12 @@ I look for benchmarks that are reputable, hard to game, fairly neutral, kept up 
 - Why it's in: questions come from arXiv papers of the last three months, so very little contamination. Run by an independent university.
 - Good to know: we use the "Overall" table. Models that weren't run every month are "N/A" there, so we count them as not tested.
 
+### [SWE-sweep](https://swesweep.com/) (Meta, with Harvard, University of Washington and Stanford)
+- Measures: finding and fixing bugs in real codebases, with no hint about what or where they are.
+- Why it's in: it fills the coding gap left by SWE-bench Pro and is far from saturated (best score 12.9% in December 2026). Fixes are checked by hidden tests, not by a model, and every model uses the same agent (mini-SWE-agent). 100 repositories, about 4,100 bugs ([paper](https://arxiv.org/abs/2611.35250)).
+- Good to know: we keep each model's best reasoning effort, but not all models were run at the same efforts.
+- To watch: it's run by Meta, so check for bias if Meta models get listed (none in December 2026). The bugs come from public repos, so leaks are possible. Scores at the bottom are very close, so the order there is fragile. It's from November 2026, so we don't know yet how well it will be maintained.
+
 ## Removed
 
 ### SWE-bench Pro V2 (December 2026)
@@ -77,4 +83,4 @@ A benchmark is compromised when a good score no longer proves the model is good.
 - Gamed: some labs could test many versions in private and publish only the best one. Meta tested 27 before Llama 4 ([source](https://arxiv.org/abs/2504.20879)).
 - Unequal: closed models get more battles than open ones, and more Arena data helps a model do better on Arena.
 - It ranks what people prefer, which isn't always what's correct.
-- We still use their Agent Index, but as one benchmark out of six. That study covers the chat ranking, not the Agent Index.
+- We still use their Agent Index, but as one benchmark out of seven. That study covers the chat ranking, not the Agent Index.
