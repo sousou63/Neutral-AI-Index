@@ -1,0 +1,46 @@
+# Neutral AI Index
+
+A small site that ranks the best AI models using public neutral benchmarks I trust.
+Vanilla HTML/CSS/JS, no backend, no API keys, no data to maintain by hand.
+
+## Benchmarks
+
+The list, what we found on each one and why some are out are in (BENCHMARKS.md).
+
+- Read it before adding or removing a benchmark, and write down what you find and the reason, even if we don't keep it.
+- Don't add back a benchmark that was removed or rejected there without asking me.
+- A new source must be public, reputable, update itself and work with CORS.
+
+## How the index works
+
+- All benchmarks weigh the same. The index is the plain average of a model's points on the benchmarks it took. No weighting, no aggregates of aggregates.
+- A missing benchmark doesn't count: not as 0, not as a guess. Show "—".
+- Only the finishing order matters, never the score gaps (no min-max, no z-score).
+- Points (0 to 100): 1st place on a benchmark gets the overall level of the strongest participant, 2nd place gets the level of the second strongest, and so on. Ties share the average.
+- A model's overall level is its percentile in the index. Points and levels are recalculated together until they settle. That way, skipping an easy or hard benchmark doesn't help or hurt anyone.
+- To be ranked, a model needs at least 3 active benchmarks (or all of them if there are fewer than 3). The others are left out of the calculation completely.
+
+## Data
+
+- No hardcoded scores, except the fallback snapshot, which is dated.
+- Everything comes from public endpoints that update themselves (JSON, CSV, YAML or static HTML) and support CORS. If a benchmark changes, the site follows on the next visit.
+- Model names are normalized with the aliases in `app.js`.
+- The last successful fetch is kept in `localStorage`: show it right away, refresh in the background.
+- If a source is down, show the rest, with a status for each source. The page should never be empty.
+
+Two sources go through the `r.jina.ai` relay, with a dated snapshot as fallback:
+- ARC-AGI (they don't send CORS headers): `arcprize.org/media/data/leaderboard/<version>.json`, e.g. `v3.json`. The site checks once a day for a newer version (`v4`, `v5`...), so there's nothing to change when ARC-AGI-4 comes out.
+- MathArena: the "ArXivMath Overall" table, `matharena.ai/competition_tables/overall--arxivmath`. "N/A" means the model didn't take the benchmark.
+
+## Prices
+
+- They only come from OpenRouter (`/api/v1/models`), with a cache and a dated snapshot like everything else.
+- In USD per million tokens, input and output. The chart uses a 3:1 blended price (input:output) on a log scale.
+- Prices never count in the index.
+- Pareto line: the models where nothing cheaper has a better index.
+
+## UI
+
+- Three views: table, price × index chart with the Pareto line, bars.
+- Always visible: raw score per benchmark, coverage (n/N), last update date, link to each leaderboard.
+- Simple, centered, readable, responsive. System font, no framework, no external fonts or images, no tracking.

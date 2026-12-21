@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neutral AI Index — AI Model Leaderboard</title>
+<meta name="description" content="AI models ranked live from 6 neutral benchmarks with equal weights, live OpenRouter prices and a Pareto frontier.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%233b5bdb'/%3E%3Crect x='5' y='13' width='3.5' height='6' rx='1' fill='%23fff'/%3E%3Crect x='10.25' y='9' width='3.5' height='10' rx='1' fill='%23fff' opacity='.75'/%3E%3Crect x='15.5' y='5' width='3.5' height='14' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="13" width="4.2" height="8" rx="1.2" opacity=".5"/><rect x="9.9" y="8.5" width="4.2" height="12.5" rx="1.2" opacity=".78"/><rect x="16.8" y="3" width="4.2" height="18" rx="1.2"/></svg>
+      </span>
+      <h1>Neutral AI Index</h1>
+    </div>
+    <p class="tagline">AI models ranked live from 6 neutral benchmarks. Equal weights, no opinion.</p>
+  </header>
+
+  <noscript><p class="note">This page reads benchmark data live on each visit and needs JavaScript enabled.</p></noscript>
+
+  <section class="panel" aria-label="Leaderboard">
+    <div class="panel-bar">
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" class="seg-btn" data-view="table" aria-pressed="true">Table</button>
+        <button type="button" class="seg-btn" data-view="chart" aria-pressed="false">Chart</button>
+        <button type="button" class="seg-btn" data-view="bars" aria-pressed="false">Bars</button>
+      </div>
+      <div class="actions">
+        <span id="updated" class="updated"></span>
+        <button id="refresh" class="btn refresh" type="button" title="Refetch from all sources">
+          <svg class="ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span class="lbl">Refresh</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-meta">
+      <div id="source-status" class="sources" aria-live="polite">
+        <span class="src"><span class="dot"></span>Loading live data…</span>
+      </div>
+      <span id="summary" class="summary"></span>
+    </div>
+
+    <div id="view-table" class="view view-table">
+      <div class="table-wrap">
+        <table class="board">
+          <thead><tr id="head"></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-chart" class="view view-chart" hidden>
+      <div class="chart-bar">
+        <div id="chart-legend" class="legend">
+          <span class="lg"><i class="lg-dot other"></i>Model</span>
+          <span class="lg"><i class="lg-dot front"></i>On frontier</span>
+          <span class="lg"><i class="lg-line"></i>Pareto line</span>
+        </div>
+        <label class="opt"><input type="checkbox" id="pareto" checked> Show Pareto line</label>
+      </div>
+      <div id="chart" class="chart"></div>
+      <p class="chart-note"><span id="chart-coverage"></span>A model is on the frontier when no cheaper model scores higher.</p>
+    </div>
+
+    <div id="view-bars" class="view view-bars" hidden>
+      <ol id="bars" class="bars"></ol>
+    </div>
+  </section>
+
+  <p id="note" class="note" hidden></p>
+
+  <footer>
+    <p class="sources-links">
+      <a href="https://arena.ai/leaderboard/agent" target="_blank" rel="noopener">Arena Agent Index</a> ·
+      <a href="https://livebench.ai/" target="_blank" rel="noopener">LiveBench 2.0</a> ·
+      <a href="https://tbench.ai/" target="_blank" rel="noopener">Terminal-Bench 4.1</a> ·
+      <a href="https://www.kaggle.com/benchmarks/scale-ai/mcp-atlas" target="_blank" rel="noopener">MCP-Atlas</a> ·
+      <a href="https://arcprize.org/leaderboard" target="_blank" rel="noopener">ARC-AGI</a> ·
+      <a href="https://matharena.ai/" target="_blank" rel="noopener">MathArena</a> ·
+      <a href="https://openrouter.ai/models" target="_blank" rel="noopener">Prices: OpenRouter</a>
+    </p>
+    <details class="method">
+      <summary>Method</summary>
+      <ol>
+        <li><strong>One benchmark per dimension.</strong> Arena Agent Index (real agentic work), LiveBench 2.0 (long-horizon reasoning), Terminal-Bench 4.1 (autonomous terminal work), MCP-Atlas (tool use over real MCP servers, half held out), ARC-AGI (abstract reasoning in novel interactive environments, verified by ARC Prize; latest generation tracked automatically), MathArena ArXivMath (research-level mathematics from arXiv papers of the last three months, run by ETH Zurich).</li>
+        <li><strong>Equal weights.</strong> The index is the arithmetic mean of a model's points on the benchmarks where it has been evaluated. A missing benchmark is shown as — and never counted as zero or guessed.</li>
+        <li><strong>Finishing order only.</strong> On each benchmark, the best participant earns the general level of the strongest participant, the second best that of the second strongest, and so on (ties share). Score gaps never count, so a very spread or very tight benchmark weighs the same. Each benchmark is calibrated to the models that took it, so skipping an easy or a hard one is neither a penalty nor a bonus. Only ranked models are compared with each other.</li>
+        <li><strong>Eligibility.</strong> A model must be evaluated on at least 3 active benchmarks (or all active ones if fewer than 3) to be ranked; coverage is always shown.</li>
+        <li><strong>Live prices.</strong> Blended USD per 1M tokens (3:1 input:output) from OpenRouter's public model list. Prices are informational and never affect the index.</li>
+        <li><strong>Resilience.</strong> Fetched on every visit, cached locally, with dated fallback snapshots when a source is unreachable.</li>
+      </ol>
+    </details>
+    <p class="fine">Static page — no backend, no API keys, no tracking.</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
