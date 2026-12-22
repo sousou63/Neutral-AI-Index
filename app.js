@@ -19,6 +19,9 @@
   // ---------------- configuration ----------------
 
   const CACHE_KEY = 'neutral-ai-index-v12';
+  const SPEED_CACHE_KEY = 'neutral-ai-index-speed-v1';
+  const SORT_KEY = 'neutral-ai-index-sort';
+  const THEME_KEY = 'neutral-ai-index-theme'; // also read by the inline script in index.html
   const VIEW_KEY = 'neutral-ai-index-view';
   const PARETO_KEY = 'neutral-ai-index-pareto';
   const MINCOV_KEY = 'neutral-ai-index-mincov-v2' /* v2: choices made on the old scale are dropped */;
@@ -109,6 +112,24 @@
     short: 'Prices',
     url: 'https://openrouter.ai/models',
     api: 'https://openrouter.ai/api/v1/models',
+  };
+
+  // Output speed: measured by Artificial Analysis on each model's API.
+  const SPEED_SOURCE = {
+    id: 'speed',
+    name: 'Artificial Analysis output speed',
+    short: 'Speed',
+    url: 'https://artificialanalysis.ai/leaderboards/models',
+  };
+
+  // Ways to sort the ranking. The index itself never changes: "value" is the plain
+  // average of the index and the price rank (0-100, cheapest = 100), "value-speed"
+  // also averages in the speed rank (fastest = 100). "index-speed" leaves price out.
+  const SORTS = {
+    index: { label: 'Index', needs: [] },
+    'index-speed': { label: 'Index + speed', needs: ['speed'] },
+    value: { label: 'Value', needs: ['price'] },
+    'value-speed': { label: 'Value + speed', needs: ['price', 'speed'] },
   };
 
   // Dated fallback snapshot for ARC-AGI-3 (v3_Semi_Private, official standard
@@ -431,6 +452,117 @@
     { model: 'qwen3.8-27b', score: 0 },
   ];
 
+  // Output speed, tokens per second (Artificial Analysis), used only when the live
+  // fetch fails and nothing newer is cached.
+  const FALLBACK_SPEEDS_DATE = '2026-12-22';
+  const FALLBACK_SPEEDS = [
+    ['Celeris-1', 756],
+    ['Beam 1.0', 403],
+    ['Nemotron 3.5 Super VL', 379],
+    ['Mercury 2.5', 361],
+    ['Amazon Ergo', 342],
+    ['Gemini 3.5 Flash-Lite', 332],
+    ['LFM3-VL-2B', 316],
+    ['LFM3-1.7B', 315],
+    ['Mistral 5 Nano', 305],
+    ['Muse Ember 1.1', 296],
+    ['Nemotron 3.5 Lightning', 264],
+    ['Solar Mini 4.5', 251],
+    ['Gemini Helium', 238],
+    ['North Mini Code', 237],
+    ['Nova Micro', 234],
+    ['Claude Haiku 5.5', 227],
+    ['SubQ Savant 1.5', 223],
+    ['gpt-oss-120b', 221],
+    ['Sarvam 105B', 220],
+    ['DeepSeek V4 Flash Vision', 214],
+    ['DeepSeek V4.1 Flash 1214', 213],
+    ['ERNIE 5.5 Flash Preview', 207],
+    ['Gemini 4 Hydrogen', 199],
+    ['Muse Spark Open', 192],
+    ['gpt-oss-20b', 184],
+    ['Command A+', 182],
+    ['Ministral 3 3B', 182],
+    ['Ling 3.0 Tiny', 181],
+    ['NVIDIA Nemotron 3 Nano 30B A3B', 181],
+    ['Nova 2.0 Lite', 163],
+    ['Claude Sonnet 5.6', 159],
+    ['Step 5', 159],
+    ['Mistral 5 Flash', 155],
+    ['NVIDIA Nemotron Nano 9B V2', 151],
+    ['Inkling 2 Small', 150],
+    ['Reka Flash 3', 148],
+    ['Quasar 1.2 358B', 143],
+    ['Mistral Medium 3.5', 141],
+    ['GPT-5.5 Instant (June 2026)', 141],
+    ['MiniMax-M3.1-Flash', 140],
+    ['Nemotron 3 Ultra 550B A55B', 139],
+    ['Agnes 2.5 Pro Theta', 137],
+    ['Mistral Small 4', 136],
+    ['K2 Horizon 375B A23B', 133],
+    ['Llama 4 Maverick', 130],
+    ['GPT-6 Luna', 129],
+    ['Tiny Aya Global', 128],
+    ['Claude Opus 5.6', 127],
+    ['Gemini 4 Neon', 127],
+    ['Inkling', 125],
+    ['Gemini 3.1 Pro Preview', 124],
+    ['NVIDIA Nemotron Nano 12B v2 VL', 123],
+    ['Solar Pro 4', 123],
+    ['Qwen3 Next 80B A3B Instruct', 123],
+    ['Tencent Hy4 Flash', 121],
+    ['Ling 3.2 Flash', 114],
+    ['Gemma 4 26B A4B', 111],
+    ['Mistral Large 4', 111],
+    ['Apodex 1.1', 111],
+    ['Claude Fable 5.2', 108],
+    ['Qwen3.5 122B A10B', 106],
+    ['Qwen3.5 9B', 105],
+    ['Muse Wonder', 104],
+    ['Inkling 2 Mini', 99],
+    ['Tencent Hy4', 99],
+    ['GPT-5.3 Codex', 98],
+    ['Qwen4 35B A3B', 97],
+    ['Qwen3.5 Omni Plus', 96],
+    ['Qwen3.8-Flash-Next', 93],
+    ['Nova 2.0 Pro Preview', 93],
+    ['Gemini 4 Argon', 93],
+    ['Magistral Small 1.2', 93],
+    ['Gemini 4 Carbon', 92],
+    ['DeepSeek V4 Pro 0813', 92],
+    ['GLM-5.4', 89],
+    ['MiniMax-M4', 88],
+    ['Ministral 3 8B', 87],
+    ['Qwen4 Max', 86],
+    ['Kimi K2.7 Code', 84],
+    ['Qwen3 Omni 30B A3B (Reasoning)', 84],
+    ['Llama 4 Scout', 84],
+    ['Qwen3 Omni 30B A3B Instruct', 75],
+    ['Llama 3.3 Instruct 70B', 73],
+    ['Grok 4.7', 70],
+    ['Ministral 3 14B', 69],
+    ['GPT-6.2 Sol', 68],
+    ['MiniCPM5-15B-A2.5B', 67],
+    ['GLM-5.3-Flash', 63],
+    ['Granite 4.2 8B', 61],
+    ['Gemma 4 31B', 60],
+    ['GPT-6.1 Terra', 59],
+    ['Qwen3 Coder Next', 59],
+    ['LongCat 2.0', 58],
+    ['Qwen3.7 Plus', 57],
+    ['GPT-6.3 Astra', 54],
+    ['MiMo-V2.6-Pro', 49],
+    ['Qwen3.8 2.4T A95B', 41],
+    ['Qwen3.5 397B A17B', 41],
+    ['Phi-4', 40],
+    ['MiMo-V2.6-Flash', 39],
+    ['Kimi K3.1 Pro', 35],
+    ['Hermes 4 - Llama-3.1 405B', 35],
+    ['Qwen3.5 Omni Flash', 23],
+    ['Phi-4 Mini Instruct', 22],
+    ['Phi-4 Multimodal Instruct', 20],
+  ];
+
   // Dated fallback snapshot for prices: [canonical model key, input $/1M, output $/1M].
   // Mirrors OpenRouter's public list; only used when live fetch and cache both fail.
   const FALLBACK_MATH_DATE = '2026-12-21'; // MathArena ArXivMath overall, used only when the live fetch fails
@@ -596,6 +728,13 @@
       'Qwen3.8 Max (0902)': 'Qwen3.8 Max 0902',
       'Gemini 3.1 Pro': 'Gemini 3.1 Pro Preview',
       'Tencent Hy4': 'Hy4',
+    },
+    speed: {
+      'Amazon Ergo': 'Ergo 1.0',
+      'Muse Wonder': 'Muse Wonder 1.0',
+      'Muse Ember': 'Muse Ember 1.0',
+      'Gemini 3.1 Pro': 'Gemini 3.1 Pro Preview',
+      'Qwen3.8 Max (0902)': 'Qwen3.8 Max 0902',
     },
     tbsci: {
       'muse-wonder': 'Muse Wonder 1.0', // "muse-wonder-full" is listed apart, so it stays apart
@@ -1413,6 +1552,75 @@
     });
   }
 
+  // ---------------- output speed (Artificial Analysis) ----------------
+
+  function median(values) {
+    var v = values.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(v.length / 2);
+    return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+  }
+
+  // The page embeds one record per model and reasoning effort. A model's speed is
+  // the median over its efforts. Models they no longer track are simply absent.
+  function parseSpeeds(text) {
+    var byModel = new Map();
+    String(text || '').replace(/&quot;/g, '"').replace(/\\"/g, '"').split('"release":{').slice(1).forEach(function (block) {
+      var name = /^"slug":"[^"]*","name":"([^"]+)"/.exec(block);
+      var speed = /"outputSpeed":([\d.]+)/.exec(block);
+      if (!name || !speed || !(parseFloat(speed[1]) > 0)) return;
+      var canon = canonicalName('speed', name[1]);
+      if (!byModel.has(canon)) byModel.set(canon, []);
+      byModel.get(canon).push(parseFloat(speed[1]));
+    });
+    var models = new Map();
+    byModel.forEach(function (values, canon) { models.set(canon, Math.round(median(values))); });
+    return models;
+  }
+
+  function speedResult(models, extra) {
+    var out = { ok: true, models: models, ts: Date.now(), usable: models.size > 0 };
+    Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
+    out.status = sourceStatus(out);
+    return out;
+  }
+
+  function cachedSpeeds() {
+    try {
+      var c = JSON.parse(localStorage.getItem(SPEED_CACHE_KEY));
+      if (c && Array.isArray(c.models) && c.models.length) {
+        return speedResult(new Map(c.models), { ts: c.ts, fromCache: true });
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  // Direct read first (they usually allow CORS), then the relay, then whichever is
+  // newer: the last successful fetch or the dated snapshot.
+  function fetchSpeeds() {
+    function read(url, headers) {
+      return fetchText(url, headers).then(function (text) {
+        var models = parseSpeeds(text);
+        if (!models.size) throw new Error('no data');
+        return models;
+      });
+    }
+    return read(SPEED_SOURCE.url).catch(function () {
+      return read(ARC_RELAY_URL + SPEED_SOURCE.url, { 'X-Return-Format': 'html' });
+    }).then(function (models) {
+      var live = speedResult(models);
+      try {
+        localStorage.setItem(SPEED_CACHE_KEY, JSON.stringify({ ts: live.ts, models: Array.from(models.entries()) }));
+      } catch (e) { /* ignore */ }
+      return live;
+    }, function () {
+      var saved = cachedSpeeds();
+      var snapshotTs = Date.parse(FALLBACK_SPEEDS_DATE);
+      if (saved && saved.ts >= snapshotTs) return saved;
+      return speedResult(new Map(FALLBACK_SPEEDS.map(function (row) { return [canonicalName('speed', row[0]), row[1]]; })),
+        { ok: false, ts: snapshotTs, fallback: true, fallbackDate: FALLBACK_SPEEDS_DATE });
+    });
+  }
+
   function buildPriceLookup(entries) {
     var byKey = new Map();
     var byId = new Map();
@@ -1774,6 +1982,18 @@
     return 'table';
   }
 
+  function loadSort() {
+    try {
+      var v = localStorage.getItem(SORT_KEY);
+      if (v && hasOwn(SORTS, v)) return v;
+    } catch (e) { /* ignore */ }
+    return 'index';
+  }
+
+  function saveSort(v) {
+    try { localStorage.setItem(SORT_KEY, v); } catch (e) { /* ignore */ }
+  }
+
   function saveView(v) {
     try { localStorage.setItem(VIEW_KEY, v); } catch (e) { /* ignore */ }
   }
@@ -1808,6 +2028,8 @@
   }
 
   var view = loadView();
+  var sortMode = loadSort();
+  var speeds = null;
   var showPareto = loadFlag(PARETO_KEY, true);
   var minCoverageBenchmarks = loadInt(MINCOV_KEY, DEFAULT_COVERAGE);
   if (minCoverageBenchmarks < 1 || minCoverageBenchmarks > N) minCoverageBenchmarks = DEFAULT_COVERAGE;
@@ -1819,6 +2041,49 @@
     if (!state.activeN) return 'No benchmark data is available right now. Try Refresh in a moment.';
     return 'No model was tested on ' + state.requiredCoverage + ' or more of the ' + state.activeN +
       ' active benchmarks. Lower the minimum coverage to see more.';
+  }
+
+  // ---------------- sorting ----------------
+
+  function speedOf(entry) {
+    var v = speeds && speeds.usable ? speeds.models.get(entry.canon) : null;
+    return v == null ? null : v;
+  }
+
+  // The ranked models in the chosen order, as { entry, score, parts }. Price and
+  // speed count by rank among the ranked models, like the benchmarks. A model
+  // without a price or a speed gets no score and goes last: never 0, never a guess.
+  function sortedListing() {
+    var needs = SORTS[sortMode].needs;
+    var data = {
+      price: state.ranking.map(function (e) { return e.price ? -blendedPrice(e.price) : null; }),
+      speed: state.ranking.map(speedOf),
+    };
+    var rows = state.ranking.map(function (entry, i) {
+      var parts = { index: entry.index };
+      var complete = true;
+      needs.forEach(function (k) {
+        if (data[k][i] == null) { complete = false; return; }
+        parts[k] = percentile(data[k].filter(function (v) { return v != null; }), data[k][i]);
+      });
+      var values = Object.keys(parts).map(function (k) { return parts[k]; });
+      return { entry: entry, parts: parts, score: complete ? mean(values) : null };
+    });
+    if (needs.length) {
+      rows.sort(function (a, b) {
+        if (a.score == null || b.score == null) return (a.score == null) - (b.score == null) || b.entry.index - a.entry.index;
+        return b.score - a.score || b.entry.index - a.entry.index;
+      });
+    }
+    return rows;
+  }
+
+  function scoreTitle(row) {
+    if (row.score == null) return 'No ' + SORTS[sortMode].needs.filter(function (k) { return row.parts[k] == null; }).join(' or ') + ' data, so not ranked in this order';
+    var names = { index: 'index', price: 'price rank', speed: 'speed rank' };
+    var keys = Object.keys(row.parts);
+    if (keys.length < 2) return '';
+    return 'Average of ' + keys.map(function (k) { return names[k] + ' ' + row.parts[k].toFixed(1); }).join(', ');
   }
 
   // ---------------- chrome (status chips, summary, note) ----------------
@@ -1868,6 +2133,9 @@
     if (pStatus === 'cached' && pr && pr.ts) pDetail += ' (from ' + fmtDate(pr.ts) + ')';
     if (pStatus === 'snapshot' && pr && pr.fallbackDate) pDetail += ' (dated ' + pr.fallbackDate + ')';
     addChip(PRICE_SOURCE.short, PRICE_SOURCE.url, pStatus, pDetail);
+    var sStatus = speeds ? speeds.status : 'loading';
+    addChip(SPEED_SOURCE.short, SPEED_SOURCE.url, sStatus, SPEED_SOURCE.name + ' — ' + sStatus +
+      (speeds && sStatus !== 'live' ? ' (from ' + fmtDate(speeds.ts) + ')' : ''));
 
     $id('updated').textContent = bestTs ? 'Updated ' + fmtDate(bestTs) : '';
     var summaryEl = $id('summary');
@@ -1897,9 +2165,14 @@
       var el = $id('view-' + name);
       if (el) el.hidden = name !== view;
     });
-    eachEl('.seg-btn', function (btn) {
+    eachEl('[data-view]', function (btn) {
       btn.setAttribute('aria-pressed', btn.getAttribute('data-view') === view ? 'true' : 'false');
     });
+    eachEl('[data-sort]', function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-sort') === sortMode ? 'true' : 'false');
+    });
+    var sortEl = $id('sort');
+    if (sortEl) sortEl.hidden = view === 'chart'; // the chart already shows price against index
   }
 
   function render(next) {
@@ -1924,8 +2197,9 @@
     var headHtml =
       '<th class="rank" scope="col">#</th>' +
       '<th class="model" scope="col">Model</th>' +
-      '<th class="index" scope="col" data-bench="index" title="Equal-weight index, 0–100">Index</th>' +
-      '<th class="price" scope="col" title="Input / output price, USD per 1M tokens (OpenRouter)">$/1M</th>';
+      '<th class="index" scope="col" data-bench="index" title="' + (sortMode === 'index' ? 'Equal-weight index, 0–100' : 'Plain average of the index and the ranks on ' + SORTS[sortMode].needs.join(' and ') + ', 0–100') + '">' + SORTS[sortMode].label + '</th>' +
+      '<th class="price" scope="col" title="Input / output price, USD per 1M tokens (OpenRouter)">$/1M</th>' +
+      '<th class="speed" scope="col" title="Output speed, tokens per second (Artificial Analysis)">Tok/s</th>';
     SOURCES.forEach(function (s) {
       headHtml += '<th scope="col" data-bench="' + s.id + '" title="' + s.name + '">' + (s.label || s.name) + '</th>';
     });
@@ -1934,13 +2208,13 @@
 
     var rows = $id('rows');
     rows.innerHTML = '';
-    var listing = state.ranking.slice(0, DISPLAY_LIMIT);
+    var listing = sortedListing().slice(0, DISPLAY_LIMIT);
     if (!listing.length && loading) {
       for (var sk = 0; sk < 10; sk++) {
         var trSk = document.createElement('tr');
         trSk.className = 'skeleton';
         trSk.innerHTML = '<td class="rank"></td><td class="model"><i></i></td><td><i></i></td>' +
-          '<td colspan="' + (2 + SOURCES.length) + '"><i></i></td>';
+          '<td colspan="' + (3 + SOURCES.length) + '"><i></i></td>';
         rows.appendChild(trSk);
       }
       return;
@@ -1948,7 +2222,7 @@
     if (!listing.length) {
       var trEmpty = document.createElement('tr');
       var tdEmpty = document.createElement('td');
-      tdEmpty.colSpan = 5 + SOURCES.length;
+      tdEmpty.colSpan = 6 + SOURCES.length;
       tdEmpty.className = 'empty';
       tdEmpty.textContent = emptyText();
       trEmpty.appendChild(tdEmpty);
@@ -1967,12 +2241,13 @@
       });
     });
 
-    listing.forEach(function (entry, i) {
+    listing.forEach(function (row, i) {
+      var entry = row.entry;
       var tr = document.createElement('tr');
 
       var rankTd = document.createElement('td');
-      rankTd.className = 'rank' + (i < 3 ? ' top' : '');
-      rankTd.textContent = i + 1;
+      rankTd.className = 'rank' + (i < 3 && row.score != null ? ' top' : '');
+      rankTd.textContent = row.score == null ? '—' : i + 1;
       tr.appendChild(rankTd);
 
       var missingNames = entry.missing.map(function (id) {
@@ -1992,16 +2267,23 @@
       var indexTd = document.createElement('td');
       indexTd.className = 'index';
       indexTd.setAttribute('data-bench', 'index');
-      var pct = Math.max(0, Math.min(100, entry.index));
+      var pct = Math.max(0, Math.min(100, row.score || 0));
+      indexTd.title = scoreTitle(row);
       var vSpan = document.createElement('span');
       vSpan.className = 'v';
-      vSpan.textContent = entry.index.toFixed(1);
+      vSpan.textContent = row.score == null ? '—' : row.score.toFixed(1);
+      if (sortMode !== 'index') {
+        var sub = document.createElement('span');
+        sub.className = 'sub';
+        sub.textContent = 'index ' + entry.index.toFixed(1);
+      }
       var bar = document.createElement('div');
       bar.className = 'bar';
       var fill = document.createElement('i');
       fill.style.width = pct.toFixed(1) + '%';
       bar.appendChild(fill);
       indexTd.appendChild(vSpan);
+      if (sub) indexTd.appendChild(sub);
       indexTd.appendChild(bar);
       tr.appendChild(indexTd);
 
@@ -2020,6 +2302,13 @@
         priceTd.title = (state.prices && state.prices.usable) ? 'No price found on OpenRouter' : 'Pricing unavailable';
       }
       tr.appendChild(priceTd);
+
+      var speed = speedOf(entry);
+      var speedTd = document.createElement('td');
+      speedTd.className = speed == null ? 'speed miss' : 'speed';
+      speedTd.textContent = speed == null ? '—' : String(speed);
+      if (speed == null) speedTd.title = 'No speed published by Artificial Analysis';
+      tr.appendChild(speedTd);
 
       // per-benchmark raw scores
       SOURCES.forEach(function (s) {
@@ -2052,7 +2341,7 @@
   function renderBars() {
     var list = $id('bars');
     list.innerHTML = '';
-    var listing = state.ranking.slice(0, DISPLAY_LIMIT);
+    var listing = sortedListing().slice(0, DISPLAY_LIMIT);
     if (!listing.length) {
       var empty = document.createElement('li');
       empty.className = 'empty';
@@ -2060,13 +2349,14 @@
       list.appendChild(empty);
       return;
     }
-    listing.forEach(function (entry, i) {
+    listing.forEach(function (row, i) {
+      var entry = row.entry;
       var name = DISPLAY[entry.canon] || entry.canon;
       var li = document.createElement('li');
 
       var rank = document.createElement('span');
       rank.className = 'b-rank';
-      rank.textContent = i + 1;
+      rank.textContent = row.score == null ? '—' : i + 1;
 
       var nm = document.createElement('span');
       nm.className = 'b-name';
@@ -2076,12 +2366,12 @@
       track.className = 'b-track';
       var fill = document.createElement('i');
       fill.className = 'b-fill';
-      fill.style.width = Math.max(0, Math.min(100, entry.index)).toFixed(1) + '%';
+      fill.style.width = Math.max(0, Math.min(100, row.score || 0)).toFixed(1) + '%';
       track.appendChild(fill);
 
       var val = document.createElement('span');
       val.className = 'b-val';
-      val.textContent = entry.index.toFixed(1);
+      val.textContent = row.score == null ? '—' : row.score.toFixed(1);
 
       li.appendChild(rank);
       li.appendChild(nm);
@@ -2090,6 +2380,8 @@
 
       var parts = ['Index ' + entry.index.toFixed(1), entry.coverage + '/' + N + ' benchmarks'];
       if (entry.price) parts.push(fmtUsd(blendedPrice(entry.price)) + '/1M blended');
+      if (speedOf(entry) != null) parts.push(speedOf(entry) + ' tokens/s');
+      if (scoreTitle(row)) parts.push(scoreTitle(row));
       li.title = name + ' — ' + parts.join(' · ');
       list.appendChild(li);
     });
@@ -2468,10 +2760,18 @@
       return result;
     });
 
+    // Speed only affects one sort order, so it loads on its own and never holds up
+    // the ranking.
+    var speedTask = fetchSpeeds().then(function (result) {
+      speeds = result;
+      render();
+    });
+
     return Promise.all(tasks.concat([priceTask])).then(function (results) {
       var perSource = {};
       results.slice(0, SOURCES.length).forEach(function (r) { perSource[r.id] = r; });
-      return finish(perSource, results[SOURCES.length]);
+      finish(perSource, results[SOURCES.length]);
+      return speedTask;
     });
   }
 
@@ -2592,6 +2892,27 @@
     });
   }
 
+  // Theme: light, dark, or system (no attribute, the CSS follows the device).
+  function syncTheme() {
+    var current = document.documentElement.getAttribute('data-theme') || 'system';
+    eachEl('[data-theme-choice]', function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-theme-choice') === current ? 'true' : 'false');
+    });
+  }
+  eachEl('[data-theme-choice]', function (btn) {
+    btn.addEventListener('click', function () {
+      var choice = btn.getAttribute('data-theme-choice');
+      if (choice === 'system') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', choice);
+      try {
+        if (choice === 'system') localStorage.removeItem(THEME_KEY);
+        else localStorage.setItem(THEME_KEY, choice);
+      } catch (e) { /* ignore */ }
+      syncTheme();
+    });
+  });
+  syncTheme();
+
   var mincovSelect = $id('mincov');
   if (mincovSelect) {
     for (var k = 1; k <= N; k++) {
@@ -2618,7 +2939,17 @@
     });
   }
 
-  eachEl('.seg-btn', function (btn) {
+  eachEl('[data-sort]', function (btn) {
+    btn.addEventListener('click', function () {
+      var v = btn.getAttribute('data-sort');
+      if (v === sortMode || !hasOwn(SORTS, v)) return;
+      sortMode = v;
+      saveSort(v);
+      renderView();
+    });
+  });
+
+  eachEl('[data-view]', function (btn) {
     btn.addEventListener('click', function () {
       var v = btn.getAttribute('data-view');
       if (v === view || (v !== 'table' && v !== 'chart' && v !== 'bars')) return;
@@ -2657,6 +2988,7 @@
   // Kick off: show cached data instantly (stale-while-revalidate), then live.
   var savedArcVersion = readArcVersion();
   if (savedArcVersion) applyArcVersionLabel(savedArcVersion.version);
+  speeds = cachedSpeeds();
   var cached = loadCache();
   if (cached && cached.perSource) {
     applyDisplay(cached.display, cached.displayRank);

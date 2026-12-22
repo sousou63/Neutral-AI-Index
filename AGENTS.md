@@ -47,6 +47,13 @@ Terminal-Bench-Science is read directly from the data embedded in the Vals AI pa
 - Prices never count in the index.
 - Pareto line: the models where nothing cheaper has a better index.
 
+## Sorting
+
+- Four orders: Intelligence (the index, by default), Intelligence + speed, Value, Value + speed. They never change the index itself.
+- Intelligence + speed is the plain average of the index and the speed rank. Value is the plain average of the index and the price rank. Value + speed also averages in the speed rank. Ranks go from 0 to 100 among the ranked models, so gaps don't count.
+- A model without a price or a speed gets no score in that order and goes last. Never 0, never a guess.
+- Speed is the output speed in tokens per second from Artificial Analysis (`artificialanalysis.ai/leaderboards/models`, median over the reasoning efforts), read directly, then through the relay, with a cache and a dated snapshot. They drop older models, so some have none.
+
 ## UI
 
 - Three views: table, price × index chart with the Pareto line, bars.
