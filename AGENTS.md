@@ -28,6 +28,10 @@ The list, what we found on each one and why some are out are in (BENCHMARKS.md).
 - The last successful fetch is kept in `localStorage`: show it right away, refresh in the background.
 - If a source is down, show the rest, with a status for each source. The page should never be empty.
 
+- When a live fetch fails, the most recent data wins: the last successful fetch, or the dated snapshot if it is newer.
+
+Arena is read from Hugging Face's `/rows` endpoint (all categories, filtered in the page), with `/filter` and then a dated snapshot as fallback. `/filter` alone often answers 503.
+
 Three sources go through the `r.jina.ai` relay, with a dated snapshot as fallback:
 - ARC-AGI (they don't send CORS headers): `arcprize.org/media/data/leaderboard/<version>.json`, e.g. `v3.json`. The site checks once a day for a newer version (`v4`, `v5`...), so there's nothing to change when ARC-AGI-4 comes out.
 - MathArena: the "ArXivMath Overall" table, `matharena.ai/competition_tables/overall--arxivmath`. "N/A" means the model didn't take the benchmark.
@@ -43,5 +47,5 @@ Three sources go through the `r.jina.ai` relay, with a dated snapshot as fallbac
 ## UI
 
 - Three views: table, price × index chart with the Pareto line, bars.
-- Always visible: raw score per benchmark, coverage (n/N), last update date, link to each leaderboard.
+- Always visible (on narrow screens the table scrolls sideways): raw score per benchmark, coverage (n/N), last update date, link to each leaderboard.
 - Simple, centered, readable, responsive. System font, no framework, no external fonts or images, no tracking.

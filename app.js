@@ -18,7 +18,7 @@
 
   // ---------------- configuration ----------------
 
-  const CACHE_KEY = 'neutral-ai-index-v11';
+  const CACHE_KEY = 'neutral-ai-index-v12';
   const VIEW_KEY = 'neutral-ai-index-view';
   const PARETO_KEY = 'neutral-ai-index-pareto';
   const MINCOV_KEY = 'neutral-ai-index-mincov';
@@ -129,6 +129,83 @@
     { model: 'Grok 4.20', score: 0.09 },
   ];
 
+  // Arena Agent Index (overall), best effort per model, used only when the live
+  // fetch fails and nothing newer is cached.
+  const FALLBACK_ARENA_DATE = '2026-12-21';
+  const FALLBACK_ARENA = [
+    { model: 'Claude Fable 5.2 (Max)', score: 1448.4 },
+    { model: 'GPT-6.3 Astra (Max)', score: 1395.8 },
+    { model: 'Claude Opus 5.5 (Max)', score: 1377.57 },
+    { model: 'Gemini 4 Neon (xHigh)', score: 1342.12 },
+    { model: 'Gemini 4 Carbon (High)', score: 1314.27 },
+    { model: 'Claude Sonnet 5.5 (Max)', score: 1288.56 },
+    { model: 'Gemini Helium (xHigh)', score: 1284.86 },
+    { model: 'Gemini 4 Hydrogen (xHigh)', score: 1265.06 },
+    { model: 'GPT-6 Astra (Max)', score: 1260.39 },
+    { model: 'Claude Fable 5.1 (Max)', score: 1259.5 },
+    { model: 'GPT-6.2 Astra (Max)', score: 1246.72 },
+    { model: 'GPT-6.1 Terra (Max)', score: 1234.2 },
+    { model: 'GPT-6.1 Sol (Max)', score: 1233.0 },
+    { model: 'Gemini 4 Argon (High)', score: 1227.74 },
+    { model: 'GPT-6.2 Sol (Max)', score: 1219.85 },
+    { model: 'MiniMax-M4', score: 1211.61 },
+    { model: 'Claude Opus 5 (Max)', score: 1200.65 },
+    { model: 'Claude Fable 5 (High)', score: 1183.06 },
+    { model: 'GPT-6 Sol (Max)', score: 1178.67 },
+    { model: 'Qwen4-Max (xHigh)', score: 1165.98 },
+    { model: 'Mistral 5 Flash (max)', score: 1161.96 },
+    { model: 'Kimi K3.1 Pro (Max)', score: 1156.78 },
+    { model: 'DeepSeek-V4.1-Flash-20261214 (Max)', score: 1155.58 },
+    { model: 'Hy4', score: 1146.12 },
+    { model: 'GPT-5.6 Sol (xHigh)', score: 1141.94 },
+    { model: 'GLM-5.4 (Max)', score: 1135.66 },
+    { model: 'Muse Wonder (Max)', score: 1117.88 },
+    { model: 'Muse Spark 1.3 (Max)', score: 1115.33 },
+    { model: 'Muse Ember 1.1 (Max)', score: 1112.69 },
+    { model: 'Gemini 3.8 Flash (High)', score: 1106.96 },
+    { model: 'MiMo-V2.6-Pro', score: 1106.53 },
+    { model: 'Inkling 2 Small', score: 1102.62 },
+    { model: 'DeepSeek-V4.1-Flash-20261017 (Max)', score: 1102.54 },
+    { model: 'Claude Haiku 5.5 (High)', score: 1101.7 },
+    { model: 'Grok 4.7 (xHigh)', score: 1101.5 },
+    { model: 'Qwen3.8-Max', score: 1099.19 },
+    { model: 'Kimi K3 (Max)', score: 1099.08 },
+    { model: 'Muse Ember 1.0 (Max)', score: 1098.09 },
+    { model: 'GLM-5.3 (Max)', score: 1098.05 },
+    { model: 'Claude Sonnet 5 (High)', score: 1095.61 },
+    { model: 'GPT-6 Luna (Max)', score: 1090.91 },
+    { model: 'MiMo-V2.6-Flash', score: 1090.47 },
+    { model: 'Qwen4-35B-A3B', score: 1089.69 },
+    { model: 'GLM-5.2 (Max)', score: 1083.95 },
+    { model: 'Ergo', score: 1083.24 },
+    { model: 'Grok 4.6 (xHigh)', score: 1077.96 },
+    { model: 'GPT-5.6 Terra (xHigh)', score: 1066.87 },
+    { model: 'Mistral 5 Nano (max)', score: 1064.04 },
+    { model: 'GLM-5.3-Flash', score: 1063.59 },
+    { model: 'Hy4 Flash', score: 1056.94 },
+    { model: 'Qwen3.8-Flash-Next', score: 1049.46 },
+    { model: 'Gemini 3.7 Flash (High)', score: 1048.41 },
+    { model: 'MiniMax-M3.1-Flash', score: 1045.77 },
+    { model: 'Step 5 Preview', score: 1044.24 },
+    { model: 'Qwen3.8-27B', score: 1037.53 },
+    { model: 'Mistral Large 4', score: 1016.41 },
+    { model: 'Gemini 3.1 Pro Preview', score: 1010.39 },
+    { model: 'Inkling 2 Mini', score: 1003.11 },
+    { model: 'Hy3', score: 1000.67 },
+    { model: 'Muse Spark 1.2 (xHigh)', score: 978.37 },
+    { model: 'Qwen3.7-Max', score: 971.58 },
+    { model: 'Beam 1.0 501B A23B', score: 967.34 },
+    { model: 'Qwen3.7-Plus', score: 961.63 },
+    { model: 'MiniMax-M3', score: 948.55 },
+    { model: 'Spark-X2.6', score: 936.39 },
+    { model: 'Mistral Medium 3.5', score: 910.7 },
+    { model: 'NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4)', score: 880.47 },
+    { model: 'Nemotron 3 Ultra', score: 863.62 },
+    { model: 'Solar Pro 4', score: 807.31 },
+    { model: 'Inkling', score: 798.72 },
+    { model: 'Inkling-Small', score: 780.77 },
+  ];
+
   // Dated fallback snapshot for prices: [canonical model key, input $/1M, output $/1M].
   // Mirrors OpenRouter's public list; only used when live fetch and cache both fail.
   const FALLBACK_MATH_DATE = '2026-12-21'; // MathArena ArXivMath overall, used only when the live fetch fails
@@ -200,7 +277,7 @@
     ['gpt 6 luna', 0.1, 0.5],
     ['kimi k 3 1 pro', 0.2298, 8.991],
     ['claude sonnet 5', 2, 10],
-    ['qwen 4', 1.425, 4.275],
+    ['qwen 4 max', 1.425, 4.275],
     ['gemini 3 flash preview', 0.5, 3],
     ['glm 5 3', 0.0774, 1.554],
     ['muse wonder 1 0', 4, 20],
@@ -228,7 +305,7 @@
     ['qwen 4 35b a 3b', 0.02, 0.15],
     ['gemini 3 1 flash lite preview', 0.25, 1.5],
     ['gemma 4 31b', 0.2, 0.4],
-    ['qwen 3 8', 2, 6],
+    ['qwen 3 8 max', 2, 6],
     ['inkling 2 mini', 0.02475, 0.099],
     ['mimo v 2 6 flash', 0.14, 0.28],
     ['hy 4 flash', 0.07, 0.281],
@@ -241,7 +318,7 @@
   ];
 
   // Explicit cross-benchmark name aliases (source id -> { 'raw name': 'canonical name' }).
-  // norm() already matches most renamings (parentheticals, hyphens, agent tags are
+  // norm() already matches most renamings (parentheticals and hyphens are
   // stripped; version digits kept). Aliases are only needed where the brand prefix,
   // word order, or versioning differs across sources, e.g. Terminal-Bench "Opus 5"
   // == Arena "Claude Opus 5 (Max)", or "Muse Wonder" == "Muse Wonder 1.0".
@@ -323,13 +400,13 @@
     return withTimeout(url, function (res) { return res.text(); }, headers);
   }
 
-  // Canonicalize a model name: lowercase, strip parentheticals / agent tags,
-  // collapse punctuation. Version digits are kept (Claude Opus 5 != Opus 5.5).
+  // Canonicalize a model name: lowercase, strip parentheticals (reasoning
+  // effort, agent), collapse punctuation. Version digits and product words are
+  // kept (Claude Opus 5 != Opus 5.5, Qwen4 != Qwen4-Max).
   function norm(name) {
     var s = String(name).toLowerCase();
     s = s.replace(/\([^)]*\)/g, ' ');            // (Max), (xhigh), (Claude Code)…
     s = s.replace(/\+/g, ' plus ');
-    s = s.replace(/\b(xhigh|high|medium|max|mini.swe.agent|claude.code|codex)\b/g, ' ');
     s = s.replace(/([a-z])(\d)/g, '$1 $2');      // Qwen3.8 == Qwen 3.8
     s = s.replace(/[^a-z0-9]+/g, ' ');
     s = s.replace(/\s+/g, ' ').trim();
@@ -389,14 +466,16 @@
 
   function fmtDate(ts) {
     if (!ts) return '—';
-    return new Date(ts).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   }
 
   function fmtScore(v) {
     if (v == null) return '—';
     var n = Number(v);
     if (!isFinite(n)) return '—';
-    return n % 1 === 0 ? String(n) : n.toFixed(1);
+    if (n >= 1000) return n.toFixed(0);
+    if (n > 0 && n < 1) return n.toFixed(2); // keeps 0.18 and 0.21 apart
+    return n.toFixed(1);
   }
 
   function trimZeros(s) {
@@ -433,6 +512,7 @@
     if (!src || !src.usable) return 'down';
     if (src.fallback) return 'snapshot';
     if (src.fromCache) return 'cached';
+    if (src.missing) return 'partial';
     return src.ok ? 'live' : 'snapshot';
   }
 
@@ -473,42 +553,58 @@
 
   // ---------------- fetchers ----------------
 
-  function fetchArena() {
-    // Arena's headline leaderboard is the Agent Arena Index (real agentic
-    // sessions: index_score, around 1000+). HF config "agent_capability" with
-    // category=overall is exactly that board.
-    var base =
-      'https://datasets-server.huggingface.co/filter?' +
-      'dataset=lmarena-ai%2Fleaderboard-dataset&config=agent_capability&split=latest&' +
-      'where=%22category%22%3D%27overall%27&length=100';
-    var models = new Map();
-    var offset = 0;
-    var total = Infinity;
+  // Arena's headline leaderboard is the Agent Arena Index (real agentic
+  // sessions: index_score, around 1000+): HF config "agent_capability",
+  // category "overall". The /rows endpoint is read in full and filtered here,
+  // because /filter needs an index that Hugging Face often has to rebuild (503).
+  var ARENA_API = 'https://datasets-server.huggingface.co/';
+  var ARENA_QUERY = '?dataset=lmarena-ai%2Fleaderboard-dataset&config=agent_capability&split=latest&length=100';
 
-    return (function next() {
-      if (offset >= total || offset > 1000) {
-        return Promise.resolve({ ok: models.size > 0, models: models, ts: Date.now(), error: models.size ? '' : 'no rows' });
-      }
-      return fetchJson(base + '&offset=' + offset)
-        .then(function (json) {
-          var rows = (json.rows || []).map(function (r) { return r.row; });
-          if (offset === 0) total = json.num_rows_total || rows.length;
-          rows.forEach(function (row) {
-            var m = row && row.model_name ? String(row.model_name).trim() : '';
-            var r = parseFloat(row && row.index_score);
-            if (!m || !isFinite(r)) return;
-            var key = canonicalName('arena', m);
-            noteDisplay(key, m, 'arena');
-            var cur = models.get(key);
-            if (cur == null || r > cur) models.set(key, r);
-          });
-          offset += rows.length;
-          if (!rows.length || rows.length < 100) {
-            return { ok: models.size > 0, models: models, ts: Date.now(), error: models.size ? '' : 'no rows' };
-          }
-          return next();
+  function fetchArenaPages(endpoint, extra) {
+    function page(offset) {
+      return fetchJson(ARENA_API + endpoint + ARENA_QUERY + extra + '&offset=' + offset);
+    }
+    return page(0).then(function (first) {
+      var total = Math.min(first.num_rows_total || 0, 2000);
+      var rest = [];
+      for (var offset = 100; offset < total; offset += 100) rest.push(page(offset));
+      return Promise.all(rest).then(function (pages) { return [first].concat(pages); });
+    }).then(function (pages) {
+      var models = new Map();
+      pages.forEach(function (json) {
+        (json.rows || []).forEach(function (r) {
+          var row = r.row;
+          if (!row || row.category !== 'overall') return;
+          var name = row.model_name ? String(row.model_name).trim() : '';
+          var score = parseFloat(row.index_score);
+          if (!name || !isFinite(score)) return;
+          var key = canonicalName('arena', name);
+          noteDisplay(key, name, 'arena');
+          var cur = models.get(key);
+          if (cur == null || score > cur) models.set(key, score);
         });
-    })();
+      });
+      if (!models.size) throw new Error('no rows');
+      return { ok: true, models: models, ts: Date.now() };
+    });
+  }
+
+  function arenaFallback(error) {
+    var models = new Map();
+    FALLBACK_ARENA.forEach(function (entry) {
+      var key = canonicalName('arena', entry.model);
+      noteDisplay(key, entry.model, 'arena');
+      models.set(key, entry.score);
+    });
+    return { ok: false, error: error, models: models, fallback: true, fallbackDate: FALLBACK_ARENA_DATE };
+  }
+
+  function fetchArena() {
+    return fetchArenaPages('rows', '').catch(function () {
+      return fetchArenaPages('filter', '&where=%22category%22%3D%27overall%27');
+    }).catch(function () {
+      return arenaFallback('live source unavailable');
+    });
   }
 
   function buildLiveBenchWeights(categories) {
@@ -674,6 +770,13 @@
         if (!files.length) throw new Error('no submissions listed');
         var models = new Map();
         var concurrency = 8;
+        var missing = 0;
+
+        function load(f) {
+          return fetchJson(f.download_url)
+            .catch(function () { return fetchJson(f.download_url); }) // one retry
+            .catch(function () { missing++; return null; });
+        }
 
         return (function nextChunk(i) {
           if (i >= files.length) {
@@ -681,13 +784,13 @@
               ok: models.size > 0,
               models: models,
               ts: Date.now(),
-              error: models.size ? '' : 'no 4.1 submissions found',
+              missing: missing,
+              error: missing ? missing + ' of ' + files.length + ' result files could not be loaded'
+                : models.size ? '' : 'no 4.1 submissions found',
             };
           }
           var chunk = files.slice(i, i + concurrency);
-          return Promise.all(chunk.map(function (f) {
-            return fetchJson(f.download_url).catch(function () { return null; });
-          })).then(function (results) {
+          return Promise.all(chunk.map(load)).then(function (results) {
             results.forEach(function (json) {
               if (!json || json.leaderboard !== '4-1-0') return;
               var acc = json.metrics && json.metrics.accuracy != null ? parseFloat(json.metrics.accuracy) : null;
@@ -808,7 +911,6 @@
       ok: false,
       error: error || 'live source unavailable',
       models: models,
-      ts: Date.now(),
       fallback: true,
       fallbackDate: FALLBACK_ARC_DATE,
     };
@@ -830,7 +932,7 @@
       var version = order[i];
       return fetchArcVersion(version).then(function (res) {
         if (res.models.size > 0) {
-          if (!saved || version !== current) saveArcVersion(version);
+          if (!saved || probe || version !== current) saveArcVersion(version); // probed: wait a day
           applyArcVersionLabel(version);
           return { ok: true, models: res.models, ts: Date.now(), version: version };
         }
@@ -886,7 +988,6 @@
       ok: false,
       error: error,
       models: models,
-      ts: Date.now(),
       fallback: true,
       fallbackDate: FALLBACK_MATH_DATE,
     };
@@ -946,7 +1047,6 @@
       ok: false,
       error: error,
       models: models,
-      ts: Date.now(),
       fallback: true,
       fallbackDate: FALLBACK_SWEEP_DATE,
     };
@@ -1014,7 +1114,6 @@
       ok: false,
       error: error || 'live source unavailable',
       entries: entries,
-      ts: Date.now(),
       fallback: true,
       fallbackDate: FALLBACK_PRICES_DATE,
     };
@@ -1239,14 +1338,14 @@
     return {
       ranking: ranking,
       activeN: activeN,
-      requiredCoverage: requiredCoverage,
+      requiredCoverage: effectiveCoverage,
       evaluated: evaluated,
     };
   }
 
   // Compute the ranking and attach the matching price entry to each model.
   function computeState(perSource, prices) {
-    // minCoverageBenchmarks is an absolute benchmark count (2-6), clamped to
+    // minCoverageBenchmarks is an absolute benchmark count (1 to N), clamped to
     // the number of active benchmarks this round.
     var activeCount = SOURCES.filter(function (s) {
       var src = perSource[s.id];
@@ -1295,6 +1394,7 @@
           error: src.error || null,
           fallback: !!src.fallback,
           fallbackDate: src.fallbackDate || null,
+          missing: src.missing || 0,
         };
       });
       var priceOut = null;
@@ -1426,8 +1526,16 @@
   var view = loadView();
   var showPareto = loadFlag(PARETO_KEY, true);
   var minCoverageBenchmarks = loadInt(MINCOV_KEY, 3);
-  if (minCoverageBenchmarks < 1 || minCoverageBenchmarks > 6) minCoverageBenchmarks = 3;
+  if (minCoverageBenchmarks < 1 || minCoverageBenchmarks > N) minCoverageBenchmarks = 3;
   var resizeRaf = 0;
+  var loading = false; // first visit: nothing cached, sources still coming in
+
+  function emptyText() {
+    if (loading) return 'Loading live data…';
+    if (!state.activeN) return 'No benchmark data is available right now. Try Refresh in a moment.';
+    return 'No model was tested on ' + state.requiredCoverage + ' or more of the ' + state.activeN +
+      ' active benchmarks. Lower the minimum coverage to see more.';
+  }
 
   // ---------------- chrome (status chips, summary, note) ----------------
 
@@ -1453,7 +1561,7 @@
         span.appendChild(document.createTextNode(label));
       }
       var st = document.createElement('span');
-      st.className = 'st';
+      st.className = status === 'live' ? 'st sr-only' : 'st';
       st.textContent = status;
       span.appendChild(st);
       statusEl.appendChild(span);
@@ -1463,15 +1571,15 @@
     var bestTs = 0;
     SOURCES.forEach(function (s) {
       var src = perSource[s.id];
-      var status = sourceStatus(src);
+      var status = !src && loading ? 'loading' : sourceStatus(src);
       var detail = s.name + ' — ' + status;
       if (status === 'cached' && src && src.ts) detail += ' (from ' + fmtDate(src.ts) + ')';
       if (status === 'snapshot' && src && src.fallbackDate) detail += ' (dated ' + src.fallbackDate + ')';
       addChip(s.short, s.url, status, detail);
-      if (src && src.ts && src.ts > bestTs) bestTs = src.ts;
+      if (src && src.usable && src.ts > bestTs) bestTs = src.ts;
     });
     var pr = state.prices;
-    var pStatus = sourceStatus(pr);
+    var pStatus = !pr && loading ? 'loading' : sourceStatus(pr);
     var pDetail = PRICE_SOURCE.name + ' — ' + pStatus;
     if (pStatus === 'cached' && pr && pr.ts) pDetail += ' (from ' + fmtDate(pr.ts) + ')';
     if (pStatus === 'snapshot' && pr && pr.fallbackDate) pDetail += ' (dated ' + pr.fallbackDate + ')';
@@ -1481,8 +1589,8 @@
     var summaryEl = $id('summary');
     if (state.ranking.length) {
       var evalCount = state.evaluated || state.ranking.length;
-      summaryEl.textContent = state.ranking.length + ' ranked of ' + evalCount + ' evaluated · ' +
-        state.activeN + '/' + N + ' benchmarks';
+      summaryEl.textContent = state.ranking.length + ' of ' + evalCount + ' models ranked' +
+        (state.activeN < N ? ' on ' + state.activeN + '/' + N + ' benchmarks' : '');
       summaryEl.title = 'Ranked models need at least ' + state.requiredCoverage + ' of ' + state.activeN +
         ' active benchmarks; missing benchmarks never count as zero.';
     } else {
@@ -1532,7 +1640,7 @@
     var headHtml =
       '<th class="rank" scope="col">#</th>' +
       '<th class="model" scope="col">Model</th>' +
-      '<th class="index" scope="col" data-bench="index" title="Equal-weight index, 0–100">Index (0–100)</th>' +
+      '<th class="index" scope="col" data-bench="index" title="Equal-weight index, 0–100">Index</th>' +
       '<th class="price" scope="col" title="Input / output price, USD per 1M tokens (OpenRouter)">$/1M</th>';
     SOURCES.forEach(function (s) {
       headHtml += '<th scope="col" data-bench="' + s.id + '" title="' + s.name + '">' + (s.label || s.name) + '</th>';
@@ -1543,16 +1651,37 @@
     var rows = $id('rows');
     rows.innerHTML = '';
     var listing = state.ranking.slice(0, DISPLAY_LIMIT);
+    if (!listing.length && loading) {
+      for (var sk = 0; sk < 10; sk++) {
+        var trSk = document.createElement('tr');
+        trSk.className = 'skeleton';
+        trSk.innerHTML = '<td class="rank"></td><td class="model"><i></i></td><td><i></i></td>' +
+          '<td colspan="' + (2 + SOURCES.length) + '"><i></i></td>';
+        rows.appendChild(trSk);
+      }
+      return;
+    }
     if (!listing.length) {
       var trEmpty = document.createElement('tr');
       var tdEmpty = document.createElement('td');
-      tdEmpty.colSpan = 4 + SOURCES.length;
+      tdEmpty.colSpan = 5 + SOURCES.length;
       tdEmpty.className = 'empty';
-      tdEmpty.textContent = 'No models ranked yet.';
+      tdEmpty.textContent = emptyText();
       trEmpty.appendChild(tdEmpty);
       rows.appendChild(trEmpty);
       return;
     }
+
+    // Best score of each benchmark among the ranked models, shown in bold.
+    var top = {};
+    SOURCES.forEach(function (s) {
+      var src = perSource[s.id];
+      if (!src || !src.usable) return;
+      state.ranking.forEach(function (e) {
+        var v = src.models.get(e.canon);
+        if (v != null && (top[s.id] == null || v > top[s.id])) top[s.id] = v;
+      });
+    });
 
     listing.forEach(function (entry, i) {
       var tr = document.createElement('tr');
@@ -1574,11 +1703,6 @@
       nameSpan.className = 'm-name';
       nameSpan.textContent = DISPLAY[entry.canon] || entry.canon;
       modelTd.appendChild(nameSpan);
-      var covSpan = document.createElement('span');
-      covSpan.className = 'm-cov';
-      covSpan.textContent = entry.coverage + '/' + N + ' benchmarks';
-      if (missingNames.length) covSpan.title = 'Missing: ' + missingNames.join(', ');
-      modelTd.appendChild(covSpan);
       tr.appendChild(modelTd);
 
       var indexTd = document.createElement('td');
@@ -1623,6 +1747,7 @@
           td.className = 'miss';
           td.textContent = '—';
         } else {
+          if (v === top[s.id]) { td.className = 'best'; td.title = 'Best score on ' + s.name; }
           td.innerHTML = '<span class="v">' + fmtScore(v) + '</span>';
         }
         tr.appendChild(td);
@@ -1647,7 +1772,7 @@
     if (!listing.length) {
       var empty = document.createElement('li');
       empty.className = 'empty';
-      empty.textContent = 'No models ranked yet.';
+      empty.textContent = emptyText();
       list.appendChild(empty);
       return;
     }
@@ -1759,7 +1884,7 @@
       wrap.classList.remove('compact');
       var msg = document.createElement('p');
       msg.className = 'empty';
-      msg.textContent = 'Pricing data is unavailable — the price chart needs OpenRouter prices.';
+      msg.textContent = !listed.length ? emptyText() : 'Pricing data is unavailable — the price chart needs OpenRouter prices.';
       wrap.appendChild(msg);
       return;
     }
@@ -1948,7 +2073,7 @@
               { dx: 0, dy: -11, a: 'middle' }, { dx: 0, dy: 19, a: 'middle' }, { dx: 9, dy: 4, a: 'start' },
             ]
           : [
-              { dx: 8, dy: 15, a: 'start' }, { dx: 8, dy: -8, a: 'start' }, { dx: 9, dy: 4, a: 'start' },
+              { dx: 8, dy: 15, a: 'start' }, { dx: -8, dy: -8, a: 'end' }, { dx: 9, dy: 4, a: 'start' },
               { dx: 0, dy: 19, a: 'middle' }, { dx: 0, dy: -11, a: 'middle' }, { dx: -9, dy: 4, a: 'end' },
             ];
         for (var ci = 0; ci < cands.length; ci++) {
@@ -2001,19 +2126,29 @@
     r = r || {};
     r.entries = Array.isArray(r.entries) ? r.entries : [];
     r.usable = r.entries.length > 0;
-    if (!r.ts) r.ts = Date.now();
+    r.ts = r.fallback ? Date.parse(r.fallbackDate) : (r.ts || Date.now());
     r.status = sourceStatus(r);
     return r;
   }
 
+  // On a first visit, show the ranking as soon as 3 benchmarks are in instead of
+  // waiting for the slowest source.
+  function showProgress(partial) {
+    if (!loading) return;
+    var usable = SOURCES.filter(function (s) { return partial.perSource[s.id] && partial.perSource[s.id].usable; });
+    if (usable.length >= 3) render(computeState(partial.perSource, partial.prices));
+    else { state.perSource = partial.perSource; state.prices = partial.prices; renderChrome(); }
+  }
+
   function run() {
+    var partial = { perSource: {}, prices: null };
     var tasks = SOURCES.map(function (s) {
       var fn = FETCHERS[s.id];
       var p = fn ? Promise.resolve().then(fn) : Promise.reject(new Error('unknown source'));
       return p.then(function (result) {
         result = result || {};
         if (!result.models) result.models = new Map();
-        if (!result.ts) result.ts = Date.now();
+        result.ts = result.fallback ? Date.parse(result.fallbackDate) : (result.ts || Date.now());
         result.id = s.id;
         result.usable = result.models.size > 0;
         if (result.ok && !result.usable) {
@@ -2032,12 +2167,20 @@
           status: 'down',
           usable: false,
         };
+      }).then(function (result) {
+        partial.perSource[s.id] = result;
+        showProgress(partial);
+        return result;
       });
     });
 
     var priceTask = Promise.resolve().then(fetchPrices).catch(function (e) {
       return priceSnapshot(e && e.message ? e.message : String(e));
-    }).then(finalizePriceResult);
+    }).then(finalizePriceResult).then(function (result) {
+      partial.prices = result;
+      showProgress(partial);
+      return result;
+    });
 
     return Promise.all(tasks.concat([priceTask])).then(function (results) {
       var perSource = {};
@@ -2047,17 +2190,19 @@
   }
 
   function finish(perSource, priceResult) {
-    // Preserve usable cached data for benchmark sources that failed live this round
-    // (so a transient failure doesn't wipe the cache).
+    // When a source failed (or came back incomplete), the last successful fetch
+    // wins, unless the built-in snapshot is more recent.
     var oldCache = loadCache();
     var oldPerSource = oldCache && oldCache.perSource ? oldCache.perSource : null;
     if (oldCache) applyDisplay(oldCache.display, oldCache.displayRank);
 
     SOURCES.forEach(function (s) {
       var src = perSource[s.id];
-      if (!src || src.usable) return;
+      if (!src || (src.ok && !src.missing)) return;
       var old = oldPerSource && oldPerSource[s.id];
-      if (old && old.models && old.models.length > 0) {
+      var oldWins = old && old.models && old.models.length > 0 && !old.missing &&
+        (!src.fallback || (!old.fallback && old.ts >= src.ts));
+      if (oldWins) {
         var m = new Map();
         old.models.forEach(function (e) { m.set(e[0], e[1]); });
         var merged = {
@@ -2087,7 +2232,7 @@
           if (isFinite(e.pin) && isFinite(e.pout) && e.pin >= 0 && e.pout >= 0) cachedEntries.push(e);
         });
       }
-      if (cachedEntries.length) {
+      if (cachedEntries.length && (!prices || !prices.fallback || (!oldPrices.fallback && oldPrices.ts >= prices.ts))) {
         prices = {
           ok: !!oldPrices.ok,
           entries: cachedEntries,
@@ -2105,8 +2250,11 @@
       prices = finalizePriceResult(priceSnapshot('no pricing data'));
     }
 
-    var next = computeState(perSource, prices);
+    // The ARC snapshot is ARC-AGI-3, whatever version was seen before.
+    if (perSource.arc && perSource.arc.fallback) applyArcVersionLabel(ARC_BASELINE_VERSION);
 
+    loading = false;
+    var next = computeState(perSource, prices);
     next.note = buildNote(next);
     render(next);
 
@@ -2120,29 +2268,17 @@
     var perSource = state.perSource;
     var prices = state.prices;
     var notes = [];
-    SOURCES.forEach(function (s) {
-      var src = perSource[s.id];
-      if (!src) return;
-      if (src.fallback) {
-        notes.push(s.name + ': live source unavailable — showing fallback snapshot from ' + src.fallbackDate + '.');
-      } else if (src.fromCache) {
-        notes.push(s.name + ': live fetch failed (' + (src.error || 'unavailable') + ') — showing cached data from ' + fmtDate(src.ts) + '.');
-      } else if (!src.ok) {
-        notes.push(s.name + ': ' + (src.error || 'unavailable'));
-      }
-    });
-    if (prices && prices.usable) {
-      if (prices.fallback) {
-        notes.push('Prices (' + PRICE_SOURCE.name + '): live source unavailable — showing fallback snapshot from ' + prices.fallbackDate + '.');
-      } else if (prices.fromCache) {
-        notes.push('Prices (' + PRICE_SOURCE.name + '): live fetch failed (' + (prices.error || 'unavailable') + ') — showing cached prices from ' + fmtDate(prices.ts) + '.');
-      }
-    } else {
-      notes.push('Prices (' + PRICE_SOURCE.name + '): unavailable (' + ((prices && prices.error) || 'no data') + ') — price column and Pareto chart are disabled.');
+    var stale = [];
+    function check(label, src) {
+      if (!src || !src.usable) stale.push(label + ' unavailable');
+      else if (src.fallback) stale.push(label + ' (snapshot from ' + src.fallbackDate + ')');
+      else if (src.fromCache) stale.push(label + ' (saved ' + fmtDate(src.ts) + ')');
+      else if (src.missing) stale.push(label + ' incomplete (' + src.error + ')');
     }
-    if (!state.ranking.length) {
-      notes.push('No model covers the required ' + state.requiredCoverage + ' of ' + state.activeN + ' active benchmarks yet.');
-    } else if (state.ranking.length > DISPLAY_LIMIT) {
+    SOURCES.forEach(function (s) { check(s.short, perSource[s.id]); });
+    check(PRICE_SOURCE.short, prices);
+    if (stale.length) notes.push('Not live right now: ' + stale.join(', ') + '.');
+    if (state.ranking.length > DISPLAY_LIMIT) {
       notes.push('Top ' + DISPLAY_LIMIT + ' shown of ' + state.ranking.length + ' eligible models.');
     }
     return notes.join(' ');
@@ -2172,6 +2308,13 @@
 
   var mincovSelect = $id('mincov');
   if (mincovSelect) {
+    for (var k = 1; k <= N; k++) {
+      var opt = document.createElement('option');
+      opt.value = String(k);
+      opt.textContent = k + ' / ' + N + ' benchmarks';
+      opt.className = 'cov-opt-' + (k === 1 ? 'red' : k === 2 ? 'yellow' : k <= 4 ? 'green' : 'green-light');
+      mincovSelect.appendChild(opt);
+    }
     mincovSelect.value = String(minCoverageBenchmarks);
     mincovSelect.setAttribute('data-value', String(minCoverageBenchmarks));
     mincovSelect.addEventListener('change', function () {
@@ -2235,7 +2378,8 @@
     var s0 = computeState(cachedPerSource, cachedPrices);
     render(s0);
   } else {
-    renderView();
+    loading = true;
+    render();
   }
   setBusy(true);
   run().then(function () { setBusy(false); }, function () { setBusy(false); });

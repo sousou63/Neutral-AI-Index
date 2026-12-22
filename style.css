@@ -1,47 +1,44 @@
 /* Neutral AI Index — clean, centered, system-font, no external resources. */
 
 :root {
-  --bg: #f6f6f3;
-  --glow: rgba(59, 91, 219, 0.07);
+  color-scheme: light dark;
+  --bg: #f7f7f5;
   --panel: #ffffff;
-  --fg: #14161a;
-  --muted: #5d6470;
-  --faint: #98a0ab;
-  --line: #e7e7e2;
-  --line-soft: #f0f0ec;
-  --soft: #f2f2ef;
-  --track: #ecece8;
+  --fg: #16181d;
+  --muted: #555b66;
+  --faint: #6d7480;
+  --ghost: #b9bec6;
+  --line: #e5e5e0;
+  --line-soft: #efefeb;
+  --soft: #f4f4f1;
+  --track: #e9e9e4;
   --accent: #3b5bdb;
   --accent-ink: #ffffff;
-  --mark-shadow: 0 7px 18px -7px rgba(59, 91, 219, 0.65);
   --ok: #16a34a;
   --warn: #d97706;
   --down: #dc2626;
-  --shadow: 0 1px 2px rgba(16, 20, 30, 0.04), 0 10px 30px rgba(16, 20, 30, 0.05);
-  --tt-bg: #14161a;
-  --tt-fg: #f6f6f3;
+  --tt-bg: #16181d;
+  --tt-fg: #f7f7f5;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b0c0f;
-    --glow: rgba(138, 160, 255, 0.08);
-    --panel: #131418;
+    --bg: #0d0e11;
+    --panel: #14161a;
     --fg: #ececeb;
-    --muted: #9a9fa9;
-    --faint: #666c78;
-    --line: #24262d;
-    --line-soft: #1c1e24;
+    --muted: #a7acb6;
+    --faint: #8b919c;
+    --ghost: #4a4f59;
+    --line: #272a31;
+    --line-soft: #1e2026;
     --soft: #1b1d23;
-    --track: #272a33;
+    --track: #282b33;
     --accent: #8aa0ff;
-    --accent-ink: #0b0c0f;
-    --mark-shadow: 0 7px 18px -7px rgba(138, 160, 255, 0.5);
+    --accent-ink: #0d0e11;
     --ok: #34d399;
     --warn: #fbbf24;
     --down: #f87171;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
     --tt-bg: #f0f0ee;
-    --tt-fg: #14161a;
+    --tt-fg: #16181d;
   }
 }
 
@@ -51,27 +48,28 @@ html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
 body {
   margin: 0;
   background: var(--bg);
-  background-image: radial-gradient(700px 240px at 50% -70px, var(--glow), transparent 70%);
-  background-repeat: no-repeat;
   color: var(--fg);
   font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
         "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-main { max-width: 1020px; margin: 0 auto; padding: 2.9rem 1.25rem 4rem; }
+main { max-width: 1120px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
 
 /* ---------- hero ---------- */
 
-.hero { text-align: center; margin-bottom: 1.7rem; }
+.hero { text-align: center; margin-bottom: 2rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.62rem; }
 .mark {
   width: 36px; height: 36px; border-radius: 11px; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--accent); color: var(--accent-ink);
-  box-shadow: var(--mark-shadow);
 }
 .hero h1 {
-  font-size: 1.52rem; font-weight: 720; letter-spacing: -0.025em;
+  font-size: 1.6rem; font-weight: 700; letter-spacing: -0.025em;
   margin: 0; line-height: 1.1;
 }
 .tagline {
@@ -84,9 +82,8 @@ main { max-width: 1020px; margin: 0 auto; padding: 2.9rem 1.25rem 4rem; }
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
-  overflow: hidden;
+  border-radius: 14px;
+  overflow: clip; /* not hidden: the table header must be able to stick */
 }
 .panel-bar {
   display: flex; align-items: center; justify-content: space-between;
@@ -99,8 +96,7 @@ main { max-width: 1020px; margin: 0 auto; padding: 2.9rem 1.25rem 4rem; }
   padding: 0 1rem 0.7rem;
   border-bottom: 1px solid var(--line);
 }
-.actions { display: flex; align-items: center; gap: 0.75rem; margin-left: auto; }
-.updated { font-size: 0.76rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.actions { display: flex; align-items: center; gap: 0.6rem; margin-left: auto; }
 
 .seg {
   display: inline-flex; background: var(--soft);
@@ -171,15 +167,14 @@ main { max-width: 1020px; margin: 0 auto; padding: 2.9rem 1.25rem 4rem; }
 .src .st { color: var(--faint); font-size: 0.72rem; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
 .dot.live { background: var(--ok); }
-.dot.cached, .dot.snapshot { background: var(--warn); }
+.dot.cached, .dot.snapshot, .dot.partial { background: var(--warn); }
 .dot.down { background: var(--down); }
-.summary { font-size: 0.76rem; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stamp { display: inline-flex; flex-wrap: wrap; gap: 0 0.9rem; font-size: 0.76rem; color: var(--faint); font-variant-numeric: tabular-nums; }
 
 /* ---------- views ---------- */
 
-.view-table { padding: 0.1rem 0.55rem 0.5rem; }
+.view-table { padding: 0 0 0.3rem; }
 .view-chart, .view-bars { padding: 0.85rem 1.1rem 1.1rem; }
-.table-wrap { overflow-x: auto; }
 
 /* ---------- table ---------- */
 
@@ -188,33 +183,32 @@ main { max-width: 1020px; margin: 0 auto; padding: 2.9rem 1.25rem 4rem; }
    Model is the only column without a width and takes the leftover space. */
 table.board { width: 100%; border-collapse: collapse; font-size: 0.88rem; table-layout: fixed; }
 .board th, .board td {
-  padding: 0.55rem 0.35rem;
+  padding: 0.6rem 0.4rem;
   border-bottom: 1px solid var(--line-soft);
   text-align: right;
   white-space: nowrap;
 }
 .board thead th {
-  font-size: 0.64rem; font-weight: 660; text-transform: uppercase;
-  letter-spacing: 0.05em; color: var(--muted);
-  border-bottom: 1px solid var(--line);
-  padding-top: 0.55rem; padding-bottom: 0.5rem;
+  position: sticky; top: 0; z-index: 2; background: var(--panel);
+  font-size: 0.74rem; font-weight: 560; color: var(--muted);
+  border-bottom: 0; box-shadow: inset 0 -1px 0 var(--line); /* collapsed borders don't stick */
 }
 /* Fixed column widths (rank already has width: 2.3rem below). Benchmarks get
    white-space: normal so a long label wraps instead of poking into its
    neighbour. The full names stay in the header tooltips. */
-.board th.index { width: 5rem; white-space: normal; }
-.board th.price { width: 6rem; }
-.board th[data-bench]:not([data-bench="index"]) { width: 4.7rem; white-space: normal; letter-spacing: 0.03em; }
-.board th.cov { width: 2.75rem; }
+.board th.index { width: 5.2rem; }
+.board th.price { width: 7rem; }
+.board th[data-bench]:not([data-bench="index"]) { width: 5.2rem; white-space: normal; }
+.board th.cov { width: 3.6rem; }
 .board tbody tr:last-child td { border-bottom: 0; }
 .board tbody tr { transition: background 0.1s; }
 .board tbody tr:hover { background: var(--soft); }
 .board th.rank, .board td.rank {
-  width: 2.3rem; padding-left: 0.25rem; padding-right: 0.2rem;
+  width: 2.9rem; padding-left: 0.6rem; padding-right: 0.3rem;
   color: var(--faint); font-variant-numeric: tabular-nums;
 }
 .board td.rank.top { color: var(--fg); font-weight: 700; }
-.board th.model, .board td.model { text-align: left; padding-left: 0.4rem; }
+.board th.model, .board td.model { text-align: left; padding-left: 0.6rem; }
 .board td.model {
   font-weight: 600; letter-spacing: -0.005em;
   white-space: normal; /* long names wrap: the end tells versions apart */
@@ -222,20 +216,22 @@ table.board { width: 100%; border-collapse: collapse; font-size: 0.88rem; table-
   text-overflow: ellipsis;
   overflow-wrap: anywhere;
 }
-.m-cov { display: none; }
-.board td.index .v { font-weight: 700; font-size: 0.92rem; }
+.board td.index .v { font-weight: 700; font-size: 0.95rem; color: var(--fg); }
 .v { font-variant-numeric: tabular-nums; }
-.bar { height: 4px; border-radius: 99px; background: var(--track); margin-top: 0.3rem; overflow: hidden; }
+.bar { height: 3px; border-radius: 99px; background: var(--track); margin-top: 0.3rem; overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 .board td.price { overflow: hidden; text-overflow: ellipsis; }
 .board td.price .v { font-size: 0.8rem; color: var(--muted); }
-.board td[data-bench] { font-variant-numeric: tabular-nums; font-size: 0.84rem; }
+.board td[data-bench] { font-variant-numeric: tabular-nums; font-size: 0.84rem; color: var(--muted); }
+.board td.best .v { font-weight: 700; color: var(--fg); }
 .board td.cov { color: var(--muted); font-variant-numeric: tabular-nums; }
-.board th.cov { padding-right: 0.55rem; }
-.board td.cov { padding-right: 0.55rem; }
-td.miss, .miss { color: var(--faint); }
-.board td.empty, .bars .empty, .empty {
-  text-align: center; color: var(--muted); font-size: 0.88rem; padding: 2rem 1rem;
+.board th.cov, .board td.cov { padding-right: 1rem; }
+.board td.miss { color: var(--ghost); }
+.skeleton i { display: block; height: 0.7rem; margin: 0.35rem 0; border-radius: 99px; background: var(--track); }
+.board tbody tr.skeleton:hover { background: none; }
+.board td.empty { display: table-cell; white-space: normal; text-align: center; padding: 2.5rem 1rem; }
+.bars li.empty, .bars .empty, .empty {
+  display: block; text-align: center; color: var(--muted); font-size: 0.88rem; padding: 2.5rem 1rem;
 }
 
 /* ---------- chart ---------- */
@@ -286,7 +282,6 @@ td.miss, .miss { color: var(--faint); }
   background: var(--tt-bg); color: var(--tt-fg);
   border-radius: 10px; padding: 0.5rem 0.65rem;
   font-size: 0.74rem; line-height: 1.45;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   max-width: 280px;
   transform: translate(-50%, -100%);
 }
@@ -325,9 +320,6 @@ td.miss, .miss { color: var(--faint); }
 .note { color: var(--muted); font-size: 0.8rem; margin: 0.9rem 0.2rem 0; text-align: center; }
 
 footer { margin-top: 2.4rem; text-align: center; color: var(--muted); font-size: 0.8rem; }
-.sources-links { margin: 0 0 0.9rem; line-height: 1.9; }
-.sources-links a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
-.sources-links a:hover { color: var(--fg); border-color: var(--faint); }
 .method { max-width: 640px; margin: 0 auto 1.1rem; text-align: left; }
 .method summary {
   text-align: center; font-size: 0.76rem; font-weight: 620;
@@ -348,13 +340,17 @@ footer { margin-top: 2.4rem; text-align: center; color: var(--muted); font-size:
 
 /* ---------- responsive ---------- */
 
+/* Too narrow for every column: scroll sideways, rank and model stay in place. */
 @media (max-width: 1000px) {
-  .board th[data-bench]:not([data-bench="index"]),
-  .board td[data-bench]:not([data-bench="index"]),
-  .board th.cov, .board td.cov { display: none; }
-  .m-cov { display: block; font-size: 0.68rem; font-weight: 450; color: var(--faint); margin-top: 0.05rem; }
-  .board td.model { white-space: normal; }
-  .board th, .board td { padding-left: 0.4rem; padding-right: 0.4rem; }
+  .table-wrap { overflow-x: auto; }
+  table.board { min-width: 60rem; }
+  .board th.rank, .board td.rank, .board th.model, .board td.model {
+    position: sticky; left: 0; z-index: 1; background: var(--panel);
+  }
+  .board thead th.rank, .board thead th.model { z-index: 3; }
+  .board th.model, .board td.model { left: 2.9rem; }
+  .board tbody tr:hover td { background: var(--soft); }
+  .board tbody tr.skeleton:hover td { background: var(--panel); }
 }
 
 @media (max-width: 600px) {
@@ -364,14 +360,17 @@ footer { margin-top: 2.4rem; text-align: center; color: var(--muted); font-size:
   .tagline { font-size: 0.86rem; }
   .panel-bar { padding: 0.7rem 0.75rem 0.55rem; }
   .panel-meta { padding: 0 0.75rem 0.65rem; }
-  .view-table { padding: 0.1rem 0.2rem 0.4rem; }
+  .panel-bar .seg { width: 100%; }
+  .seg-btn { flex: 1; padding-block: 0.45rem; }
+  .actions { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+  .btn, .cov-select { padding-block: 0.45rem; }
+  table.board { min-width: 0; width: 52rem; }
   .board { font-size: 0.82rem; }
-  .board thead th { font-size: 0.58rem; letter-spacing: 0.05em; }
-  .board th, .board td { padding: 0.5rem 0.3rem; }
-  .board th.rank, .board td.rank { width: 1.6rem; }
-  .board th.index { width: 4.5rem; }
-  .board th.price { width: 6rem; }
-  .board td.price .v { font-size: 0.74rem; }
+  .board th.rank, .board td.rank { width: 2.1rem; padding-left: 0.3rem; }
+  .board th.model, .board td.model { left: 2.1rem; width: 8.6rem; box-shadow: inset -1px 0 0 var(--line-soft); }
+  .board thead th.model { box-shadow: inset -1px 0 0 var(--line-soft), inset 0 -1px 0 var(--line); }
+  .board th.index { width: 4.4rem; }
+  .board th.price { width: 6.4rem; }
   .view-chart, .view-bars { padding: 0.8rem 0.65rem 0.85rem; }
   .bars li {
     grid-template-columns: 1.7rem minmax(0, 7.2rem) minmax(0, 1fr) 2.4rem;
