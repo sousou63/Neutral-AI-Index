@@ -32,10 +32,13 @@ The list, what we found on each one and why some are out are in (BENCHMARKS.md).
 
 Arena is read from Hugging Face's `/rows` endpoint (all categories, filtered in the page), with `/filter` and then a dated snapshot as fallback. `/filter` alone often answers 503.
 
-Three sources go through the `r.jina.ai` relay, with a dated snapshot as fallback:
+Five sources go through the `r.jina.ai` relay, with a dated snapshot as fallback:
 - ARC-AGI (they don't send CORS headers): `arcprize.org/media/data/leaderboard/<version>.json`, e.g. `v3.json`. The site checks once a day for a newer version (`v4`, `v5`...), so there's nothing to change when ARC-AGI-4 comes out.
 - MathArena: the "ArXivMath Overall" table, `matharena.ai/competition_tables/overall--arxivmath`. "N/A" means the model didn't take the benchmark.
 - SWE-sweep: the table on `swesweep.com`. The relay needs the `X-Return-Format: html` header, otherwise it only returns the top 10.
+- CritPt v2 and Chess Puzzles: Epoch AI's CSV files, `epoch.ai/data/external_benchmarks/critpt_v2.csv` and `epoch.ai/data/benchmark_runs/chess-puzzles.csv`. Same header needed, otherwise the line breaks are lost.
+
+Terminal-Bench-Science is read directly from the data embedded in the Vals AI page (they allow CORS), with a dated snapshot as fallback.
 
 ## Prices
 

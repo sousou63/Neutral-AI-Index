@@ -67,6 +67,27 @@
       label: 'SWE-sweep',
       url: 'https://swesweep.com/',
     },
+    {
+      id: 'critpt',
+      name: 'CritPt v2 (Argonne, UIUC)',
+      short: 'CritPt',
+      label: 'CritPt v2',
+      url: 'https://artificialanalysis.ai/evaluations/critpt-v2',
+    },
+    {
+      id: 'chess',
+      name: 'Chess Puzzles (Epoch AI)',
+      short: 'Chess',
+      label: 'Chess Puzzles',
+      url: 'https://epoch.ai/benchmarks/chess-puzzles',
+    },
+    {
+      id: 'tbsci',
+      name: 'Terminal-Bench-Science (Stanford, run by Vals AI)',
+      short: 'TB-Science',
+      label: 'TB-Science',
+      url: 'https://www.vals.ai/benchmarks/terminal-bench-science',
+    },
   ];
   const N = SOURCES.length; // number of configured benchmarks
 
@@ -197,6 +218,207 @@
     { model: 'Solar Pro 4', score: 807.31 },
     { model: 'Inkling', score: 798.72 },
     { model: 'Inkling-Small', score: 780.77 },
+  ];
+
+  const FALLBACK_CRITPT_DATE = '2026-12-22'; // CritPt v2, best effort per model, used only when the live fetch fails
+  const FALLBACK_CRITPT = [
+    { model: 'Claude Fable 5.2', score: 86.29 },
+    { model: 'GPT-6 Astra', score: 84 },
+    { model: 'GPT-6.3 Astra', score: 84 },
+    { model: 'GPT-6.2 Astra', score: 83.71 },
+    { model: 'GPT-6.1 Sol', score: 82.57 },
+    { model: 'Gemini 4 Carbon', score: 82.29 },
+    { model: 'Claude Opus 5.5', score: 81.71 },
+    { model: 'GPT-6.1 Terra', score: 81.43 },
+    { model: 'GPT-6 Sol', score: 80.86 },
+    { model: 'Gemini 4 Hydrogen', score: 80.57 },
+    { model: 'GPT-6.2 Sol', score: 78.57 },
+    { model: 'Gemini 4 Neon', score: 78 },
+    { model: 'Claude Fable 5.1', score: 77.71 },
+    { model: 'GPT-5.6 Sol', score: 77.14 },
+    { model: 'Claude Sonnet 5.5', score: 75.71 },
+    { model: 'Gemini 4 Argon', score: 72.86 },
+    { model: 'Mistral 5 Flash Preview', score: 72 },
+    { model: 'Claude Opus 5', score: 71.43 },
+    { model: 'Muse Wonder', score: 71.14 },
+    { model: 'Kimi K3.1 Pro', score: 70.57 },
+    { model: 'GLM-5.4', score: 70 },
+    { model: 'GPT-5.6 Terra', score: 69.71 },
+    { model: 'Muse Spark 1.3', score: 68 },
+    { model: 'Muse Ember 1.1', score: 68 },
+    { model: 'Claude Haiku 5.5', score: 66.29 },
+    { model: 'Qwen4-Max', score: 66 },
+    { model: 'GPT-6 Luna', score: 65.14 },
+    { model: 'Gemini 3.8 Flash', score: 65.14 },
+    { model: 'Mistral 5 Nano Preview', score: 62.86 },
+    { model: 'Muse Ember', score: 62.29 },
+    { model: 'Grok 4.6', score: 62.29 },
+    { model: 'Grok 4.7', score: 62.29 },
+    { model: 'Kimi K3', score: 62 },
+    { model: 'Amazon Ergo', score: 61.71 },
+    { model: 'GLM-5.3', score: 57.43 },
+    { model: 'MiMo-V2.6 Pro', score: 56.86 },
+    { model: 'GPT-5.6 Luna', score: 56.29 },
+    { model: 'Inkling 2 Small', score: 55.71 },
+    { model: 'Step 5 Preview', score: 54.57 },
+    { model: 'Muse Spark Open', score: 52.57 },
+    { model: 'DeepSeek V4.1 Flash 1017', score: 52.29 },
+    { model: 'Qwen3.8 Max (0902)', score: 51.43 },
+    { model: 'DeepSeek V4 Pro 0813', score: 51.14 },
+    { model: 'Mistral Large 4', score: 50.29 },
+    { model: 'MiMo-V2.6 Flash', score: 50.29 },
+    { model: 'GLM-5.3-Flash', score: 46.29 },
+    { model: 'MiniMax-M3', score: 45.43 },
+    { model: 'Beam 1.0', score: 40 },
+    { model: 'Inkling-Small', score: 34 },
+    { model: 'Qwen4-35B-A3B', score: 33.43 },
+    { model: 'Inkling 2 Mini', score: 31.43 },
+    { model: 'Inkling', score: 29.43 },
+    { model: 'Nemotron 3 Ultra', score: 28.86 },
+    { model: 'GPT-5', score: 28.86 },
+    { model: 'Muse Glimmer', score: 24.29 },
+    { model: 'Qwen 3.8 27B', score: 24 },
+    { model: 'Gemini 3.5 Flash-Lite', score: 16 },
+    { model: 'Gemma 4 26B A4B', score: 14.29 },
+    { model: 'Gemini 3.1 Flash-Lite', score: 12 },
+    { model: 'Gemma 4 31B IT', score: 11.71 },
+    { model: 'gpt-oss-120b', score: 7.71 },
+    { model: 'Mistral Medium 3.5', score: 4.29 },
+    { model: 'Command A+', score: 4 },
+    { model: 'Claude Haiku 4.5', score: 2.57 },
+  ];
+
+  const FALLBACK_CHESS_DATE = '2026-12-22'; // Epoch AI Chess Puzzles, recent models, used only when the live fetch fails
+  const FALLBACK_CHESS = [
+    { model: 'GPT-Ada', score: 92 },
+    { model: 'GPT-6.3 Astra', score: 85 },
+    { model: 'Gemini 4 Neon', score: 83 },
+    { model: 'Claude Opus 5.6', score: 80 },
+    { model: 'Claude Fable 5.2', score: 79 },
+    { model: 'GPT-6.2 Sol', score: 78 },
+    { model: 'Gemini 4 Carbon', score: 78 },
+    { model: 'GPT-6.2 Astra', score: 78 },
+    { model: 'Gemini Helium', score: 76 },
+    { model: 'GPT-6 Astra', score: 76 },
+    { model: 'GPT-5.6 Sol', score: 68 },
+    { model: 'GPT-6.1 Sol', score: 68 },
+    { model: 'Claude Opus 5.5', score: 67 },
+    { model: 'GPT-6.1 Terra', score: 66 },
+    { model: 'Gemini 3.7 Flash', score: 66 },
+    { model: 'Gemini 4 Hydrogen', score: 60 },
+    { model: 'Gemini 4 Argon', score: 59 },
+    { model: 'Claude Sonnet 5.5', score: 59 },
+    { model: 'Gemini 3.8 Flash', score: 58 },
+    { model: 'Claude Sonnet 5.6', score: 57 },
+    { model: 'GPT-6 Sol', score: 56 },
+    { model: 'Claude Haiku 5.5', score: 55 },
+    { model: 'Muse Wonder', score: 52 },
+    { model: 'Claude Opus 4.8', score: 52 },
+    { model: 'Tencent Hy4', score: 48 },
+    { model: 'Claude Fable 5.1', score: 48 },
+    { model: 'DeepSeek V4.1 Flash', score: 48 },
+    { model: 'Muse Ember 1.1', score: 47 },
+    { model: 'GPT-5.6 Terra', score: 47 },
+    { model: 'Claude Fable 5', score: 47 },
+    { model: 'DeepSeek V4.1 Flash 1017', score: 46 },
+    { model: 'Qwen 3.8 Max', score: 46 },
+    { model: 'DeepSeek V4 Pro 0813', score: 46 },
+    { model: 'Kimi K3.1 Pro', score: 45 },
+    { model: 'Gemini 3.5 Flash', score: 45 },
+    { model: 'Claude Sonnet 5', score: 45 },
+    { model: 'Muse Ember', score: 43 },
+    { model: 'GPT-5.6 Luna', score: 43 },
+    { model: 'Claude Opus 5', score: 43 },
+    { model: 'Inkling 2 Mini', score: 42 },
+    { model: 'Gemini 3.6 Flash', score: 42 },
+    { model: 'Grok 4.7', score: 41 },
+    { model: 'Muse Glimmer 1.5', score: 40 },
+    { model: 'Amazon Ergo', score: 40 },
+    { model: 'Doubao Seed Evolving (Nov 2026)', score: 40 },
+    { model: 'GLM-5.4', score: 39 },
+    { model: 'GLM-5.3', score: 37 },
+    { model: 'Kimi K3', score: 37 },
+    { model: 'Muse Spark 1.3', score: 37 },
+    { model: 'Qwen3.8 Max (0902)', score: 37 },
+    { model: 'Muse Glimmer 1.5 INT4', score: 36 },
+    { model: 'Qwen4-Max', score: 36 },
+    { model: 'GPT-6 Luna', score: 36 },
+    { model: 'Grok 4.5', score: 35 },
+    { model: 'Muse Spark 1.1', score: 34 },
+    { model: 'Mistral Large 4', score: 33 },
+    { model: 'Grok 4.6', score: 33 },
+    { model: 'DeepSeek V4 Flash 0731', score: 32 },
+    { model: 'Qwen3.7-Max', score: 27 },
+    { model: 'Muse Spark 1.2', score: 27 },
+    { model: 'Doubao Seed 2.1 Turbo', score: 26 },
+    { model: 'GLM-5.2', score: 22 },
+    { model: 'Doubao Seed 2.1 Pro', score: 21 },
+    { model: 'GLM-5.3-Flash', score: 21 },
+    { model: 'Gemini 3.5 Flash-Lite', score: 21 },
+    { model: 'Inkling', score: 21 },
+    { model: 'Qwen4-35B-A3B', score: 20 },
+    { model: 'Qwen 3.8 27B', score: 18 },
+    { model: 'MiniMax-M3', score: 17 },
+    { model: 'Kimi K2.7 Code', score: 14 },
+    { model: 'Gemma 4 31B IT QAT', score: 13 },
+  ];
+
+  const FALLBACK_TBSCI_DATE = '2026-12-22'; // Terminal-Bench-Science (Vals AI), used only when the live fetch fails
+  const FALLBACK_TBSCI = [
+    { model: 'gpt-6.3-astra', score: 81.43 },
+    { model: 'gpt-6.2-astra', score: 81.43 },
+    { model: 'claude-opus-5-6', score: 71.43 },
+    { model: 'gemini-4-neon', score: 68.57 },
+    { model: 'gpt-6-astra', score: 68.57 },
+    { model: 'gpt-6.2-sol', score: 67.14 },
+    { model: 'claude-fable-5-2', score: 60 },
+    { model: 'gpt-6.1-sol', score: 57.14 },
+    { model: 'claude-sonnet-5-6', score: 55.71 },
+    { model: 'claude-opus-5-5', score: 50 },
+    { model: 'claude-sonnet-5-5', score: 50 },
+    { model: 'gemini-4-argon', score: 48.57 },
+    { model: 'MiniMax-M4', score: 40 },
+    { model: 'claude-fable-5-1', score: 40 },
+    { model: 'muse-wonder-full', score: 38.57 },
+    { model: 'kimi-k3.1-pro', score: 34.29 },
+    { model: 'gpt-6-sol', score: 31.43 },
+    { model: 'claude-opus-5', score: 27.14 },
+    { model: 'gpt-5.6-sol', score: 24.29 },
+    { model: 'muse-wonder', score: 22.86 },
+    { model: 'claude-fable-5', score: 17.14 },
+    { model: 'ergo-1.0', score: 15.71 },
+    { model: 'ergo-1.0-2026-12-11', score: 14.29 },
+    { model: 'qwen3.8-max', score: 14.29 },
+    { model: 'grok-4.6', score: 12.86 },
+    { model: 'grok-4.7', score: 11.43 },
+    { model: 'claude-haiku-5-5', score: 11.43 },
+    { model: 'gpt-5.6-terra', score: 11.43 },
+    { model: 'muse_spark_1_3_max', score: 10 },
+    { model: 'gemini-3.8-flash', score: 8.57 },
+    { model: 'gemini-3.7-flash', score: 7.14 },
+    { model: 'gemini-3.5-flash', score: 5.71 },
+    { model: 'gemini-3.6-flash', score: 5.71 },
+    { model: 'step-5-preview', score: 5.71 },
+    { model: 'glm-5.3', score: 5.71 },
+    { model: 'claude-sonnet-5', score: 5.71 },
+    { model: 'ember-1', score: 5.71 },
+    { model: 'muse_spark_1_3', score: 4.29 },
+    { model: 'gpt-6-luna', score: 4.29 },
+    { model: 'deepseek-v4-flash-0731', score: 4.29 },
+    { model: 'claude-opus-4-8', score: 4.29 },
+    { model: 'deepseek-v4-pro-0813', score: 4.29 },
+    { model: 'mimo-v2.6-flash', score: 4.29 },
+    { model: 'gemini-3.1-pro-preview', score: 2.86 },
+    { model: 'inkling-2-small', score: 2.86 },
+    { model: 'mimo-v2.6-pro', score: 2.86 },
+    { model: 'glm-5.3-flash', score: 2.86 },
+    { model: 'Beam-1.0', score: 1.43 },
+    { model: 'deepseek-v4.1-flash', score: 1.43 },
+    { model: 'kimi-k3', score: 1.43 },
+    { model: 'mercury-2.5', score: 0 },
+    { model: 'inkling-2-mini', score: 0 },
+    { model: 'gpt-5.6-luna', score: 0 },
+    { model: 'qwen3.8-27b', score: 0 },
   ];
 
   // Dated fallback snapshot for prices: [canonical model key, input $/1M, output $/1M].
@@ -351,6 +573,24 @@
     arc: {
       'Gemini 3.1 Pro (Preview)': 'Gemini 3.1 Pro Preview',
     },
+    critpt: {
+      'Amazon Ergo': 'Ergo 1.0',
+      'Muse Wonder': 'Muse Wonder 1.0',
+      'Muse Ember': 'Muse Ember 1.0',
+      'Qwen3.8 Max (0902)': 'Qwen3.8 Max 0902',
+    },
+    chess: {
+      'Amazon Ergo': 'Ergo 1.0',
+      'Muse Wonder': 'Muse Wonder 1.0',
+      'Muse Ember': 'Muse Ember 1.0',
+      'Qwen3.8 Max (0902)': 'Qwen3.8 Max 0902',
+      'Gemini 3.1 Pro': 'Gemini 3.1 Pro Preview',
+      'Tencent Hy4': 'Hy4',
+    },
+    tbsci: {
+      'muse-wonder': 'Muse Wonder 1.0', // "muse-wonder-full" is listed apart, so it stays apart
+      'muse_spark_1_3_max': 'Muse Spark 1.3',
+    },
   };
 
   // Explicit price-name aliases (canonical benchmark key -> OpenRouter model id)
@@ -362,7 +602,7 @@
   // Pretty display names, preferring cleaner leaderboard labels over slug IDs.
   var DISPLAY = {};
   var DISPLAY_RANK = {};
-  var DISPLAY_PRIORITY = { arena: 50, arc: 45, tbench: 20, livebench: 10, matharena: 5, swesweep: 4 };
+  var DISPLAY_PRIORITY = { arena: 50, arc: 45, tbench: 20, livebench: 10, matharena: 5, swesweep: 4, critpt: 3, chess: 2, tbsci: 1 };
 
   // ---------------- helpers ----------------
 
@@ -1005,6 +1245,95 @@
     }, function () {
       return sweepFallback('live source unavailable (network/CORS)');
     });
+  }
+
+  // Keep each model's best score. Rounding drops floating-point noise, so real
+  // ties stay ties.
+  function addBest(models, sourceId, name, score) {
+    if (!name || !isFinite(score)) return;
+    var canon = canonicalName(sourceId, name);
+    var value = Math.round(score * 100) / 100;
+    noteDisplay(canon, name, sourceId);
+    var cur = models.get(canon);
+    if (cur == null || value > cur) models.set(canon, value);
+  }
+
+  // Live scores, or the dated snapshot when the fetch or the parsing fails.
+  function fetchWithSnapshot(sourceId, url, headers, parse, snapshot, date) {
+    function fallback(error) {
+      var models = new Map();
+      snapshot.forEach(function (entry) { addBest(models, sourceId, entry.model, entry.score); });
+      return { ok: false, error: error, models: models, fallback: true, fallbackDate: date };
+    }
+    return fetchText(url, headers).then(function (text) {
+      var models = parse(text);
+      if (models.size > 0) return { ok: true, models: models, ts: Date.now() };
+      return fallback('live leaderboard returned no data');
+    }).catch(function () {
+      return fallback('live source unavailable (network/CORS)');
+    });
+  }
+
+  // Epoch AI publishes one CSV per benchmark (scores 0–1) without CORS headers, so
+  // it is read through the r.jina.ai relay. The relay must return HTML (the CSV
+  // inside a <pre>): its other formats drop the line breaks.
+  var EPOCH_DATA = 'https://epoch.ai/data/';
+
+  function parseEpochCsv(text, sourceId, scoreColumn) {
+    var models = new Map();
+    var pre = new DOMParser().parseFromString(String(text || ''), 'text/html').querySelector('pre');
+    var rows = parseCsv(pre ? pre.textContent : '');
+    if (rows.length < 2) return models;
+    var nameCol = rows[0].indexOf('Model');
+    var scoreCol = rows[0].indexOf(scoreColumn);
+    var statusCol = rows[0].indexOf('Status');
+    if (nameCol < 0 || scoreCol < 0) return models;
+    rows.slice(1).forEach(function (row) {
+      if (statusCol >= 0 && row[statusCol] !== 'Success') return;
+      addBest(models, sourceId, String(row[nameCol] || '').trim(), parseFloat(row[scoreCol]) * 100);
+    });
+    return models;
+  }
+
+  function fetchEpoch(sourceId, path, scoreColumn, snapshot, date) {
+    return fetchWithSnapshot(sourceId, ARC_RELAY_URL + EPOCH_DATA + path, { 'X-Return-Format': 'html' },
+      function (text) { return parseEpochCsv(text, sourceId, scoreColumn); }, snapshot, date);
+  }
+
+  // CritPt v2 (Argonne, UIUC) — unpublished research-level physics problems, run by
+  // Artificial Analysis and graded by the authors' server. Read from Epoch's copy.
+  function fetchCritpt() {
+    return fetchEpoch('critpt', 'external_benchmarks/critpt_v2.csv', 'Accuracy', FALLBACK_CRITPT, FALLBACK_CRITPT_DATE);
+  }
+
+  // Chess Puzzles (Epoch AI) — find the single best move in generated positions.
+  function fetchChess() {
+    return fetchEpoch('chess', 'benchmark_runs/chess-puzzles.csv', 'Best score (across scorers)', FALLBACK_CHESS, FALLBACK_CHESS_DATE);
+  }
+
+  // Terminal-Bench-Science (Stanford) — research workflows checked by tests, run by
+  // Vals AI. The scores are embedded in the page, which sends CORS headers. Values
+  // are serialized as [0, value] and models as "provider/model".
+  function parseTbSci(text) {
+    var models = new Map();
+    var decoded = String(text || '').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    var start = decoded.indexOf('"tasks":[0,{"overall":');
+    if (start < 0) return models;
+    var re = /"[\w.-]+\/([^"]+)":\[0,\{"accuracy":\[0,([\d.]+)\]/g;
+    var seen = {};
+    var m;
+    re.lastIndex = start;
+    while ((m = re.exec(decoded))) {
+      if (hasOwn(seen, m[1])) break; // the overall scores come first; stop at a sub-category
+      seen[m[1]] = true;
+      addBest(models, 'tbsci', m[1], parseFloat(m[2]));
+    }
+    return models;
+  }
+
+  function fetchTbSci() {
+    return fetchWithSnapshot('tbsci', 'https://www.vals.ai/benchmarks/terminal-bench-science', {},
+      parseTbSci, FALLBACK_TBSCI, FALLBACK_TBSCI_DATE);
   }
 
   // ---------------- prices (OpenRouter public model list) ----------------
@@ -2064,6 +2393,9 @@
     arc: fetchArc,
     matharena: fetchMathArena,
     swesweep: fetchSweep,
+    critpt: fetchCritpt,
+    chess: fetchChess,
+    tbsci: fetchTbSci,
   };
 
   function finalizePriceResult(r) {

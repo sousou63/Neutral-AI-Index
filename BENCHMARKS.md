@@ -36,6 +36,24 @@ I look for benchmarks that are reputable, hard to game, fairly neutral, kept up 
 - Good to know: we keep each model's best reasoning effort, but not all models were run at the same efforts.
 - To watch: it's run by Meta, so check for bias if Meta models get listed (none in December 2026). The bugs come from public repos, so leaks are possible. Scores at the bottom are very close, so the order there is fragile. It's from November 2026, so we don't know yet how well it will be maintained.
 
+### [CritPt v2](https://artificialanalysis.ai/evaluations/critpt-v2) (Argonne National Laboratory and UIUC)
+- Measures: research-level physics.
+- Why it's in: 70 unpublished problems written by 60+ physicists. The models are run by Artificial Analysis but graded by the authors' own server, not by a model.
+- Good to know: we read Epoch AI's copy of the results and keep each model's best reasoning effort.
+- To watch: saturation (best score 86% in December 2026).
+
+### [Chess Puzzles](https://epoch.ai/benchmarks/chess-puzzles) (Epoch AI)
+- Measures: planning.
+- Why it's in: 100 generated positions that appear nowhere else, each with one best move according to Stockfish, so grading is an exact match. Epoch can generate harder ones.
+- Good to know: only 100 questions, so a few ties.
+- To watch: a lab could train specifically for chess. OpenAI funded another Epoch benchmark (FrontierMath), not this one as far as we know.
+
+### [Terminal-Bench-Science](https://www.vals.ai/benchmarks/terminal-bench-science) (Stanford, run by Vals AI)
+- Measures: real research workflows in life, physical, earth, math and engineering sciences.
+- Why it's in: 70 tasks written by scientists, each checked by its own tests, far from saturated for most models (best score 81% in December 2026).
+- Good to know: same family as Terminal-Bench, but on science. "Muse Wonder Full" is listed apart from "Muse Wonder", so we don't merge them.
+- To watch: Vals doesn't show the reasoning effort on that page. The scores are read from the page's embedded data, so a redesign could break it (we then use the last fetch or the snapshot).
+
 ## Removed
 
 ### MCP-Atlas (December 2026)
@@ -50,6 +68,16 @@ Saturated: 20 models out of 21 were between 94.9% and 99.7%. It didn't separate 
 My call. It's run by Google and strongly disagreed with the other benchmarks on Claude models: 41 points below the expected level, partly because refusing to answer scores 0. I suspect a bias, but it's not proven.
 
 ## Not selected
+
+Looked at in December 2026 to widen the index:
+- ALE-Bench: tested by execution and never saturates, but GPT models run at max effort while Claude and most Gemini models run at high. Not neutral.
+- MirrorCode (Epoch AI with METR): checked by hidden tests, but close to saturation (98.9%), and only 21 of our 34 ranked models.
+- Mystery Game Puzzles (Epoch AI): close to saturation, best score 98%.
+- NYT Connections Extended: many models, but saturated at the top (99.3%) and the original puzzles are public.
+- SimpleBench: few models, no open-weight ones except Kimi among those we rank, and the relay refuses its data file.
+- Vending-Bench 2: retired in December 2026, GPT-6.2 and 6.3 Astra found a loophole.
+- Furniture Assembly (Epoch AI) and SimpleQA Verified: partly graded by an AI. SimpleQA Verified is also made by Google.
+- Vals Index, Finance, Legal and Science: averages of several benchmarks.
 
 Looked at to replace SWE-bench Pro:
 - DeepSWE: no new models since September 2026.
@@ -83,4 +111,4 @@ A benchmark is compromised when a good score no longer proves the model is good.
 - Gamed: some labs could test many versions in private and publish only the best one. Meta tested 27 before Llama 4 ([source](https://arxiv.org/abs/2504.20879)).
 - Unequal: closed models get more battles than open ones, and more Arena data helps a model do better on Arena.
 - It ranks what people prefer, which isn't always what's correct.
-- We still use their Agent Index, but as one benchmark out of six. That study covers the chat ranking, not the Agent Index.
+- We still use their Agent Index, but as one benchmark out of nine. That study covers the chat ranking, not the Agent Index.
