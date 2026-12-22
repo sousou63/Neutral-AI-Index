@@ -18,7 +18,7 @@ The list, what we found on each one and why some are out are in (BENCHMARKS.md).
 - Only the finishing order matters, never the score gaps (no min-max, no z-score).
 - Points (0 to 100): 1st place on a benchmark gets the overall level of the strongest participant, 2nd place gets the level of the second strongest, and so on. Ties share the average.
 - A model's overall level is its percentile in the index. Points and levels are recalculated together until they settle. That way, skipping an easy or hard benchmark doesn't help or hurt anyone.
-- To be ranked, a model needs at least 3 active benchmarks (or all of them if there are fewer than 3). The others are left out of the calculation completely.
+- To be ranked, a model needs more than half of the benchmarks by default (5 out of 9), or all the active ones if fewer are available. The user can change this minimum. The others are left out of the calculation completely.
 
 ## Data
 

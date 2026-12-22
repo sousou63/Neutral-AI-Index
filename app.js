@@ -21,7 +21,7 @@
   const CACHE_KEY = 'neutral-ai-index-v12';
   const VIEW_KEY = 'neutral-ai-index-view';
   const PARETO_KEY = 'neutral-ai-index-pareto';
-  const MINCOV_KEY = 'neutral-ai-index-mincov';
+  const MINCOV_KEY = 'neutral-ai-index-mincov-v2' /* v2: choices made on the old scale are dropped */;
   const FETCH_TIMEOUT_MS = 15000;
   const DISPLAY_LIMIT = 100;   // rows rendered in the table / bars / chart
   const SOURCES = [
@@ -90,6 +90,16 @@
     },
   ];
   const N = SOURCES.length; // number of configured benchmarks
+
+  // Coverage tiers, in quarters of the number of benchmarks, so they follow when
+  // one is added or removed. With 9: red 1-2, orange 3-4, light green 5-6, dark
+  // green 7-9. The default is the first light green.
+  const COVERAGE_TIERS = ['red', 'orange', 'light-green', 'dark-green'];
+  const DEFAULT_COVERAGE = Math.floor(N / 2) + 1;
+  function coverageTier(k) {
+    for (var i = 1; i < 4; i++) if (k <= Math.floor(N * i / 4)) return COVERAGE_TIERS[i - 1];
+    return COVERAGE_TIERS[3];
+  }
 
   // Pricing source: OpenRouter's public model list (CORS-enabled, auto-updated).
   // Base model entries only (no :free/:batch/:tee variants, no ~ routing aliases).
@@ -1556,12 +1566,12 @@
     });
     var activeN = activeIds.length;
 
-    // Eligibility: a model must be evaluated on at least 3 active benchmarks
-    // (or all of them if fewer than 3 sources are active). This keeps a couple
+    // Eligibility: a model must be evaluated on at least DEFAULT_COVERAGE active
+    // benchmarks (or all of them if fewer sources are active). This keeps a couple
     // of strong scores from topping the index without ever treating a missing
     // benchmark as a zero. In low-coverage mode (experimental), minCoverage
     // drops to 1 so models evaluated on fewer benchmarks are included too.
-    var requiredCoverage = activeN > 0 ? Math.min(activeN, 3) : 0;
+    var requiredCoverage = activeN > 0 ? Math.min(activeN, DEFAULT_COVERAGE) : 0;
     var effectiveCoverage = minCoverage != null ? minCoverage : requiredCoverage;
 
     var names = new Set();
@@ -1799,8 +1809,8 @@
 
   var view = loadView();
   var showPareto = loadFlag(PARETO_KEY, true);
-  var minCoverageBenchmarks = loadInt(MINCOV_KEY, 3);
-  if (minCoverageBenchmarks < 1 || minCoverageBenchmarks > N) minCoverageBenchmarks = 3;
+  var minCoverageBenchmarks = loadInt(MINCOV_KEY, DEFAULT_COVERAGE);
+  if (minCoverageBenchmarks < 1 || minCoverageBenchmarks > N) minCoverageBenchmarks = DEFAULT_COVERAGE;
   var resizeRaf = 0;
   var loading = false; // first visit: nothing cached, sources still coming in
 
@@ -2588,14 +2598,15 @@
       var opt = document.createElement('option');
       opt.value = String(k);
       opt.textContent = k + ' / ' + N + ' benchmarks';
-      opt.className = 'cov-opt-' + (k === 1 ? 'red' : k === 2 ? 'yellow' : k <= 4 ? 'green' : 'green-light');
+      opt.className = 'cov-' + coverageTier(k);
       mincovSelect.appendChild(opt);
     }
+    mincovSelect.title = 'Minimum number of benchmarks a model needs to be ranked (default: ' + DEFAULT_COVERAGE + ')';
     mincovSelect.value = String(minCoverageBenchmarks);
-    mincovSelect.setAttribute('data-value', String(minCoverageBenchmarks));
+    mincovSelect.setAttribute('data-tier', coverageTier(minCoverageBenchmarks));
     mincovSelect.addEventListener('change', function () {
-      minCoverageBenchmarks = parseInt(mincovSelect.value, 10) || 3;
-      mincovSelect.setAttribute('data-value', String(minCoverageBenchmarks));
+      minCoverageBenchmarks = parseInt(mincovSelect.value, 10) || DEFAULT_COVERAGE;
+      mincovSelect.setAttribute('data-tier', coverageTier(minCoverageBenchmarks));
       saveInt(MINCOV_KEY, minCoverageBenchmarks);
       // Recalculate the index live from the data already in memory: nothing
       // is refetched, only the coverage threshold changes.
