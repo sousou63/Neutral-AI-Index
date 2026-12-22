@@ -47,13 +47,6 @@
       url: 'https://tbench.ai/',
     },
     {
-      id: 'mcp',
-      name: 'MCP-Atlas (Scale AI)',
-      short: 'MCP-Atlas',
-      label: 'MCP-Atlas',
-      url: 'https://www.kaggle.com/benchmarks/scale-ai/mcp-atlas',
-    },
-    {
       id: 'arc',
       name: 'ARC-AGI-3 (ARC Prize)',
       short: 'ARC-AGI-3',
@@ -352,7 +345,6 @@
       'Amazon Ergo 1.0': 'Ergo 1.0',
       'Gemini 3.1 Pro': 'Gemini 3.1 Pro Preview',
     },
-    mcp: {},
     matharena: {
       'Muse Wonder (max)': 'Muse Wonder 1.0',
     },
@@ -370,7 +362,7 @@
   // Pretty display names, preferring cleaner leaderboard labels over slug IDs.
   var DISPLAY = {};
   var DISPLAY_RANK = {};
-  var DISPLAY_PRIORITY = { arena: 50, arc: 45, mcp: 28, tbench: 20, livebench: 10, matharena: 5, swesweep: 4 };
+  var DISPLAY_PRIORITY = { arena: 50, arc: 45, tbench: 20, livebench: 10, matharena: 5, swesweep: 4 };
 
   // ---------------- helpers ----------------
 
@@ -709,53 +701,6 @@
           });
         })(0);
       });
-  }
-
-  // Generic reader for Kaggle Benchmarks leaderboards (public, CORS-enabled):
-  // keeps each model's best value on the headline task, scaled to 0–100.
-  function parseKaggleBoard(json, sourceId, metricName, multiplier) {
-    var models = new Map();
-    var rows = json && json.rows;
-    if (!Array.isArray(rows)) return models;
-    rows.forEach(function (row) {
-      if (!row) return;
-      var tasks = row.taskResults;
-      if (!Array.isArray(tasks)) return;
-      var task = null;
-      for (var i = 0; i < tasks.length; i++) {
-        if (tasks[i] && String(tasks[i].benchmarkTaskName || '') === metricName) { task = tasks[i]; break; }
-      }
-      if (!task) return;
-      var result = task.result || {};
-      var num = result.numericResult || result.numericResultNullable;
-      if (!num || typeof num.value !== 'number' || !isFinite(num.value)) return;
-      var score = num.value * multiplier;
-      var name = row.modelVersionName || row.modelVersionConfigName || row.modelVersionConfigNameNullable || row.modelVersionSlug;
-      if (!name) return;
-      name = String(name).trim();
-      if (!name) return;
-      var canon = canonicalName(sourceId, name);
-      noteDisplay(canon, name, sourceId);
-      var cur = models.get(canon);
-      if (cur == null || score > cur) models.set(canon, score);
-    });
-    return models;
-  }
-
-  function fetchKaggleBoard(slug, sourceId, metricName, multiplier) {
-    var url = 'https://www.kaggle.com/api/v1/benchmarks/' + slug + '/leaderboard';
-    return fetchJson(url).then(function (json) {
-      var models = parseKaggleBoard(json, sourceId, metricName, multiplier);
-      if (models.size > 0) return { ok: true, models: models, ts: Date.now() };
-      return { ok: false, models: new Map(), ts: Date.now(), error: 'live leaderboard returned no data' };
-    }, function () {
-      return { ok: false, models: new Map(), ts: Date.now(), error: 'live source unavailable (network/CORS)' };
-    });
-  }
-
-  // MCP-Atlas (Scale AI) — real-world tool use through MCP servers (pass rate over 1,000 tasks).
-  function fetchMcp() {
-    return fetchKaggleBoard('scale-ai/mcp-atlas', 'mcp', 'Pass Rate', 100);
   }
 
   function fetchTbench() {
@@ -2116,7 +2061,6 @@
     arena: fetchArena,
     livebench: fetchLiveBench,
     tbench: fetchTbench,
-    mcp: fetchMcp,
     arc: fetchArc,
     matharena: fetchMathArena,
     swesweep: fetchSweep,

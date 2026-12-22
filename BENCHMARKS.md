@@ -20,11 +20,6 @@ I look for benchmarks that are reputable, hard to game, fairly neutral, kept up 
 - Measures: working alone in a terminal.
 - Why it's in: the tasks are actually executed. Made by Stanford, Harbor and Laude.
 
-### [MCP-Atlas](https://www.kaggle.com/benchmarks/scale-ai/mcp-atlas) (Scale AI)
-- Measures: tool use through MCP.
-- Why it's in: 1,000 tasks on real MCP servers, and the pass rate is checked by execution.
-- Good to know: 500 tasks are public, 500 are private.
-
 ### [ARC-AGI-3](https://arcprize.org/leaderboard) (ARC Prize)
 - Measures: abstract reasoning.
 - Why it's in: brand new interactive games, so a model has to really generalize. Results are verified by ARC Prize.
@@ -42,6 +37,11 @@ I look for benchmarks that are reputable, hard to game, fairly neutral, kept up 
 - To watch: it's run by Meta, so check for bias if Meta models get listed (none in December 2026). The bugs come from public repos, so leaks are possible. Scores at the bottom are very close, so the order there is fragile. It's from November 2026, so we don't know yet how well it will be maintained.
 
 ## Removed
+
+### MCP-Atlas (December 2026)
+- Graded by an AI: an LLM judge compares the final answer with a list of expected facts, Gemini 3.1 Pro by default ([source](https://github.com/scaleapi/mcp-atlas)). We don't know which judge the published leaderboard uses. We had wrongly noted that it was checked by execution.
+- It barely separated models: 8 of the 10 ranked models that took it were between 80% and 90%, and none of the top 6 had taken it.
+- It overlapped with the other agentic benchmarks (Arena, Terminal-Bench, part of LiveBench).
 
 ### SWE-bench Pro V2 (December 2026)
 Saturated: 20 models out of 21 were between 94.9% and 99.7%. It didn't separate models anymore.
@@ -83,4 +83,4 @@ A benchmark is compromised when a good score no longer proves the model is good.
 - Gamed: some labs could test many versions in private and publish only the best one. Meta tested 27 before Llama 4 ([source](https://arxiv.org/abs/2504.20879)).
 - Unequal: closed models get more battles than open ones, and more Arena data helps a model do better on Arena.
 - It ranks what people prefer, which isn't always what's correct.
-- We still use their Agent Index, but as one benchmark out of seven. That study covers the chat ranking, not the Agent Index.
+- We still use their Agent Index, but as one benchmark out of six. That study covers the chat ranking, not the Agent Index.
